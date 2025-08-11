@@ -171,8 +171,8 @@ namespace DTAConfig.OptionPanels
             chkBackBufferInVRAM.ClientRectangle = new Rectangle(
                 lblDetailLevel.X,
                 chkClientAnimationBackground.Bottom + 28, 0, 0);
-            chkBackBufferInVRAM.Text = "画面后备缓冲" + Environment.NewLine +
-                "(低性能不推荐" + Environment.NewLine + "但是在某些系统上需要)";
+            chkBackBufferInVRAM.Text = "Back Buffer in Video Memory" + Environment.NewLine +
+                "(lower performance, but is" + Environment.NewLine + "necessary on some systems)";
 
 
 

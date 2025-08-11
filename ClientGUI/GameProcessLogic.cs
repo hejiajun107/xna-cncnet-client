@@ -126,8 +126,8 @@ namespace ClientGUI
                 catch (Exception ex)
                 {
                     Logger.Log("Error launching " + gameExecutableName + ": " + ex.Message);
-                    MessageBox.Show("没有成功启动 " + gameExecutableName + ". 请检查你的杀毒软件没有屏蔽此文件，可以尝试从隔离区恢复此文件并添加信任. " +
-                        "你也可以尝试以管理员权限启动客户端." + Environment.NewLine + Environment.NewLine + "You are unable to participate in this match." + 
+                    MessageBox.Show("Error launching " + gameExecutableName + ". Please check that your anti-virus isn't blocking the CnCNet Client. " +
+                        "You can also try running the client as an administrator." + Environment.NewLine + Environment.NewLine + "You are unable to participate in this match." + 
                         Environment.NewLine + Environment.NewLine + "Returned error: " + ex.Message,
                         "Error launching game", MessageBoxButtons.OK);
                     Process_Exited(DtaProcess, EventArgs.Empty);

@@ -671,12 +671,12 @@ namespace DTAClient.DXGUI.Generic
             UpdateInProgress = false;
 
             innerPanel.Show(null); // Darkening
-            XNAMessageBox msgBox = new XNAMessageBox(WindowManager, "更新失败",
-                string.Format("更新时发生了错误. 错误编号是: {0}" +
+            XNAMessageBox msgBox = new XNAMessageBox(WindowManager, "Update failed",
+                string.Format("An error occured while updating. Returned error was: {0}" +
                 Environment.NewLine + Environment.NewLine +
-                "如果你连接了互联网，请确保没有被防火墙拦截" + Environment.NewLine +
-                "{1}, 如果该问题反复出现,可以联系我们" + Environment.NewLine +
-                "{2} 获得支持.也可以尝试点击版本号，在更新日志中获取下载地址手动下载",
+                "If you are connected to the Internet and your firewall isn't blocking" + Environment.NewLine +
+                "{1}, and the issue is reproducible, contact us at " + Environment.NewLine +
+                "{2} for support.",
                 e.Reason, CUpdater.CURRENT_LAUNCHER_NAME, MainClientConstants.SUPPORT_URL_SHORT), XNAMessageBoxButtons.OK);
             msgBox.OKClickedAction = MsgBox_OKClicked;
             msgBox.Show();

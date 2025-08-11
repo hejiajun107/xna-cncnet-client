@@ -73,7 +73,7 @@ namespace ClientCore.CnCNet5
                     GameBroadcastChannel = "#cncnet-yr-games",
                     InternalName = "yr",
                     RegistryInstallPath = "HKLM\\Software\\Westwood\\Yuri's Revenge",
-                    UIName = "尤里的复仇",
+                    UIName = "Yuri's Revenge",
                     Texture = AssetLoader.TextureFromImage(Resources.yricon)
                 },
 
@@ -84,7 +84,7 @@ namespace ClientCore.CnCNet5
                     GameBroadcastChannel = "#cncnet-ns-games",
                     InternalName = "ns",
                     RegistryInstallPath = "HKLM\\Software\\Westwood\\NanoStorm",
-                    UIName = "纳米风暴",
+                    UIName = "NanodaSupercalifragilisticexpialidocious",
                     Texture = AssetLoader.TextureFromImage(Resources.nsicon)
                 },
 
