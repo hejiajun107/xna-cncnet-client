@@ -1,4 +1,4 @@
-using ClientCore;
+﻿using ClientCore;
 using Rampastring.Tools;
 using System;
 using System.Collections.Generic;
@@ -35,6 +35,7 @@ namespace DTAClient.Online
         /// </summary>
         private static readonly IList<Server> Servers = new List<Server>
         {
+            new Server("irc.racw.top","cw,cn",new int[1]{ 5557}),
             new Server("Burstfire.UK.EU.GameSurge.net", "GameSurge London, UK", new int[3] { 6667, 6668, 7000 }),
             new Server("ColoCrossing.IL.US.GameSurge.net", "GameSurge Chicago, IL", new int[5] { 6660, 6666, 6667, 6668, 6669 }),
             new Server("Gameservers.NJ.US.GameSurge.net", "GameSurge Newark, NJ", new int[7] { 6665, 6666, 6667, 6668, 6669, 7000, 8080 }),

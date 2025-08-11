@@ -17,6 +17,8 @@ namespace ClientCore
         private const string CUSTOM_SETTINGS = "CustomSettings";
         private const string COMPATIBILITY = "Compatibility";
         private const string GAME_FILTERS = "GameFilters";
+        private const string PHOBOS = "Phobos";
+
 
         private const bool DEFAULT_SHOW_FRIENDS_ONLY_GAMES = false;
         private const bool DEFAULT_HIDE_LOCKED_GAMES = false;
@@ -127,6 +129,8 @@ namespace ClientCore
             HidePasswordedGames = new BoolSetting(iniFile, GAME_FILTERS, "HidePasswordedGames", DEFAULT_HIDE_PASSWORDED_GAMES);
             HideIncompatibleGames = new BoolSetting(iniFile, GAME_FILTERS, "HideIncompatibleGames", DEFAULT_HIDE_INCOMPATIBLE_GAMES);
             MaxPlayerCount = new IntRangeSetting(iniFile, GAME_FILTERS, "MaxPlayerCount", DEFAULT_MAX_PLAYER_COUNT, 2, 8);
+
+            ShowBuildingPlacementPreview = new BoolSetting(iniFile, PHOBOS, nameof(ShowBuildingPlacementPreview), true);
         }
 
         public IniFile SettingsIni { get; private set; }
@@ -245,7 +249,13 @@ namespace ClientCore
         public BoolSetting MinimizeWindowsOnGameStart { get; private set; }
 
         public BoolSetting AutoRemoveUnderscoresFromName { get; private set; }
-        
+
+        /********/
+        /* PHOBOS */
+        /********/
+        public BoolSetting ShowBuildingPlacementPreview { get; private set; }
+
+
         public bool IsGameFollowed(string gameName)
         {
             return SettingsIni.GetBooleanValue("Channels", gameName, false);
@@ -261,6 +271,7 @@ namespace ClientCore
             ForceLowestDetailLevel.SetDefaultIfNonexistent();
             DoubleTapInterval.SetDefaultIfNonexistent();
             ScrollDelay.SetDefaultIfNonexistent();
+            ShowBuildingPlacementPreview.SetDefaultIfNonexistent();
         }
 
         #region Custom settings

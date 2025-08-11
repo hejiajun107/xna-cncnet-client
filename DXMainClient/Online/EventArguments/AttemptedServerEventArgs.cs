@@ -1,9 +1,10 @@
-using System;
+﻿using System;
 
 namespace DTAClient.Online.EventArguments
 {
     /// <summary>
-    /// Event arguments for a server connection attempt.
+    /// Event arguments for a 
+    /// connection attempt.
     /// </summary>
     public class AttemptedServerEventArgs : EventArgs
     {

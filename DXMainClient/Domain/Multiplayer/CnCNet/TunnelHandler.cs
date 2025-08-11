@@ -1,4 +1,4 @@
-using ClientCore;
+﻿using ClientCore;
 using DTAClient.Online;
 using Microsoft.Xna.Framework;
 using Rampastring.Tools;
@@ -6,6 +6,7 @@ using Rampastring.XNAUI;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Text;
 using System.Threading.Tasks;
@@ -216,6 +217,9 @@ namespace DTAClient.Domain.Multiplayer.CnCNet
             {
                 try
                 {
+                    //更改顺序
+                    returnValue = returnValue.OrderBy(x => x.Name.StartsWith("[CN]") ? 1 : 2).ToList();
+
                     if (File.Exists(tunnelCacheFile))
                         File.Delete(tunnelCacheFile);
                     if (!Directory.Exists(ProgramConstants.GamePath + "Client"))

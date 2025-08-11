@@ -1,6 +1,8 @@
-using ClientGUI;
+﻿using ClientGUI;
 using DTAClient.Domain;
 using Microsoft.Xna.Framework;
+using Newtonsoft.Json;
+using Rampastring.Tools;
 using Rampastring.XNAUI;
 using Rampastring.XNAUI.XNAControls;
 using System;
@@ -241,6 +243,8 @@ namespace DTAClient.DXGUI.Generic
 
         private void Updater_OnUpdateFailed(Exception ex)
         {
+            Logger.Log(ex.StackTrace);
+            Logger.Log(JsonConvert.SerializeObject(ex));
             AddCallback(new Action<string>(HandleUpdateFailed), ex.Message);
         }
 
