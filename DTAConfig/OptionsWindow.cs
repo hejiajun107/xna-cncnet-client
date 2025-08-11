@@ -42,25 +42,25 @@ namespace DTAConfig
             tabControl.ClientRectangle = new Rectangle(12, 12, 0, 23);
             tabControl.FontIndex = 1;
             tabControl.ClickSound = new EnhancedSoundEffect("button.wav");
-            tabControl.AddTab("Display", UIDesignConstants.BUTTON_WIDTH_92);
-            tabControl.AddTab("Audio", UIDesignConstants.BUTTON_WIDTH_92);
-            tabControl.AddTab("Game", UIDesignConstants.BUTTON_WIDTH_92);
+            tabControl.AddTab("显示", UIDesignConstants.BUTTON_WIDTH_92);
+            tabControl.AddTab("音频", UIDesignConstants.BUTTON_WIDTH_92);
+            tabControl.AddTab("游戏", UIDesignConstants.BUTTON_WIDTH_92);
             tabControl.AddTab("CnCNet", UIDesignConstants.BUTTON_WIDTH_92);
-            tabControl.AddTab("Updater", UIDesignConstants.BUTTON_WIDTH_92);
-            tabControl.AddTab("Components", UIDesignConstants.BUTTON_WIDTH_92);
+            tabControl.AddTab("更新器", UIDesignConstants.BUTTON_WIDTH_92);
+            tabControl.AddTab("组件", UIDesignConstants.BUTTON_WIDTH_92);
             tabControl.SelectedIndexChanged += TabControl_SelectedIndexChanged;
 
             var btnCancel = new XNAClientButton(WindowManager);
             btnCancel.Name = "btnCancel";
             btnCancel.ClientRectangle = new Rectangle(Width - 104,
                 Height - 35, UIDesignConstants.BUTTON_WIDTH_92, UIDesignConstants.BUTTON_HEIGHT);
-            btnCancel.Text = "Cancel";
+            btnCancel.Text = "取消";
             btnCancel.LeftClick += BtnBack_LeftClick;
 
             var btnSave = new XNAClientButton(WindowManager);
             btnSave.Name = "btnSave";
             btnSave.ClientRectangle = new Rectangle(12, btnCancel.Y, UIDesignConstants.BUTTON_WIDTH_92, UIDesignConstants.BUTTON_HEIGHT);
-            btnSave.Text = "Save";
+            btnSave.Text = "保存";
             btnSave.LeftClick += BtnSave_LeftClick;
 
             displayOptionsPanel = new DisplayOptionsPanel(WindowManager, UserINISettings.Instance);

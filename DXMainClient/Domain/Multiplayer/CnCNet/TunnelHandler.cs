@@ -1,4 +1,4 @@
-﻿using ClientCore;
+using ClientCore;
 using DTAClient.Online;
 using Microsoft.Xna.Framework;
 using Rampastring.Tools;

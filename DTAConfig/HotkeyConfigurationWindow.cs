@@ -16,7 +16,7 @@ namespace DTAConfig
     /// </summary>
     public class HotkeyConfigurationWindow : XNAWindow
     {
-        private const string HOTKEY_TIP_TEXT = "Press a key...";
+        private const string HOTKEY_TIP_TEXT = "按个键...";
         private const string HOTKEY_INI_SECTION = "Hotkey";
         private const string KEYBOARD_COMMANDS_INI = "KeyboardCommands.ini";
 

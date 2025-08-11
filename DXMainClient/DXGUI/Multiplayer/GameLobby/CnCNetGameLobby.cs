@@ -1436,19 +1436,19 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
         {
             if (!Locked)
             {
-                AddNotice("You've locked the game room.");
+                AddNotice("你已经锁定了游戏房间.");
                 LockGame();
             }
             else
             {
                 if (Players.Count < playerLimit)
                 {
-                    AddNotice("You've unlocked the game room.");
+                    AddNotice("你已经解除了游戏房间的锁定.");
                     UnlockGame(false);
                 }
                 else
                     AddNotice(string.Format(
-                        "Cannot unlock game; the player limit ({0}) has been reached.", playerLimit));
+                        "无法锁定游戏; 已达到玩家数限制 ({0}) ", playerLimit));
             }
         }
 
@@ -1458,7 +1458,7 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
                 string.Format("MODE {0} +i", channel.ChannelName), QueuedMessageType.INSTANT_MESSAGE, -1));
 
             Locked = true;
-            btnLockGame.Text = "Unlock Game";
+            btnLockGame.Text = "解除锁定";
             AccelerateGameBroadcasting();
         }
 
@@ -1469,8 +1469,8 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
             Locked = false;
             if (announce)
-                AddNotice("The game room has been unlocked.");
-            btnLockGame.Text = "Lock Game";
+                AddNotice("当前游戏房间锁定已经解除");
+            btnLockGame.Text = "锁定游戏";
             AccelerateGameBroadcasting();
         }
 
