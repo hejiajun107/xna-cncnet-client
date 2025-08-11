@@ -32,7 +32,7 @@ namespace DTAClient.DXGUI.Generic
         const double UP_MOVEMENT_RATE = 1.7;
         const int APPEAR_CURSOR_THRESHOLD_Y = 8;
 
-        private const string DEFAULT_PM_BTN_LABEL = "私人消息 (F4)";
+        private const string DEFAULT_PM_BTN_LABEL = "Private Messages (F4)";
 
         public TopBar(
             WindowManager windowManager, 
@@ -134,13 +134,13 @@ namespace DTAClient.DXGUI.Generic
             btnMainButton = new XNAClientButton(WindowManager);
             btnMainButton.Name = "btnMainButton";
             btnMainButton.ClientRectangle = new Rectangle(12, 9, UIDesignConstants.BUTTON_WIDTH_160, UIDesignConstants.BUTTON_HEIGHT);
-            btnMainButton.Text = "主菜单 (F2)";
+            btnMainButton.Text = "Main Menu (F2)";
             btnMainButton.LeftClick += BtnMainButton_LeftClick;
 
             btnCnCNetLobby = new XNAClientButton(WindowManager);
             btnCnCNetLobby.Name = "btnCnCNetLobby";
             btnCnCNetLobby.ClientRectangle = new Rectangle(184, 9, UIDesignConstants.BUTTON_WIDTH_160, UIDesignConstants.BUTTON_HEIGHT);
-            btnCnCNetLobby.Text = "CnCNet 大厅 (F3)";
+            btnCnCNetLobby.Text = "CnCNet Lobby (F3)";
             btnCnCNetLobby.LeftClick += BtnCnCNetLobby_LeftClick;
 
             btnPrivateMessages = new XNAClientButton(WindowManager);
@@ -176,7 +176,7 @@ namespace DTAClient.DXGUI.Generic
             btnOptions = new XNAClientButton(WindowManager);
             btnOptions.Name = "btnOptions";
             btnOptions.ClientRectangle = new Rectangle(btnLogout.X - 122, 9, 110, 23);
-            btnOptions.Text = "设置 (F12)";
+            btnOptions.Text = "Options (F12)";
             btnOptions.LeftClick += BtnOptions_LeftClick;
 
             lblConnectionStatus = new XNALabel(WindowManager);

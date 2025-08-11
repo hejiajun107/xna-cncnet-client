@@ -730,7 +730,7 @@ namespace DTAClient.DXGUI.Generic
             innerPanel.Hide();
             innerPanel.UpdateWindow.ForceUpdate();
             innerPanel.Show(innerPanel.UpdateWindow);
-            lblUpdateStatus.Text = "强制更新中...";
+            lblUpdateStatus.Text = "Force updating...";
         }
 
         /// <summary>
@@ -763,7 +763,7 @@ namespace DTAClient.DXGUI.Generic
 
             CUpdater.CheckForUpdates();
             lblUpdateStatus.Enabled = false;
-            lblUpdateStatus.Text = "检查更新中...";
+            lblUpdateStatus.Text = "Checking for updates...";
             try
             {
                 StatisticsSender.Instance.SendUpdate();
@@ -789,19 +789,19 @@ namespace DTAClient.DXGUI.Generic
 
             if (CUpdater.DTAVersionState == VersionState.UPTODATE)
             {
-                lblUpdateStatus.Text = MainClientConstants.GAME_NAME_SHORT + " 已是最新版本.";
+                lblUpdateStatus.Text = MainClientConstants.GAME_NAME_SHORT + " is up to date.";
                 lblUpdateStatus.Enabled = true;
                 lblUpdateStatus.DrawUnderline = false;
             }
             else if (CUpdater.DTAVersionState == VersionState.OUTDATED)
             {
-                lblUpdateStatus.Text = "有一个新的更新可用.";
+                lblUpdateStatus.Text = "An update is available.";
                 innerPanel.UpdateQueryWindow.SetInfo(CUpdater.ServerGameVersion, CUpdater.UpdateSizeInKb);
                 innerPanel.Show(innerPanel.UpdateQueryWindow);
             }
             else if (CUpdater.DTAVersionState == VersionState.UNKNOWN)
             {
-                lblUpdateStatus.Text = "检查更新失败! 点击重试.";
+                lblUpdateStatus.Text = "Checking for updates failed! Click to retry.";
                 lblUpdateStatus.Enabled = true;
                 lblUpdateStatus.DrawUnderline = true;
             }
@@ -850,7 +850,7 @@ namespace DTAClient.DXGUI.Generic
         {
             UpdateQueryWindow uqw = (UpdateQueryWindow)sender;
             innerPanel.Hide();
-            lblUpdateStatus.Text = "一个更新可用,点击安装.";
+            lblUpdateStatus.Text = "An update is available, click to install.";
             lblUpdateStatus.Enabled = true;
             lblUpdateStatus.DrawUnderline = true;
         }
@@ -873,7 +873,7 @@ namespace DTAClient.DXGUI.Generic
             innerPanel.Hide();
             innerPanel.UpdateWindow.SetData(CUpdater.ServerGameVersion);
             innerPanel.Show(innerPanel.UpdateWindow);
-            lblUpdateStatus.Text = "更新中...";
+            lblUpdateStatus.Text = "Updating...";
             UpdateInProgress = true;
             CUpdater.StartAsyncUpdate();
         }
@@ -1129,6 +1129,6 @@ namespace DTAClient.DXGUI.Generic
             mapEditorProcess.Start();
         }
 
-        public string GetSwitchName() => "主菜单";
+        public string GetSwitchName() => "Main Menu";
     }
 }

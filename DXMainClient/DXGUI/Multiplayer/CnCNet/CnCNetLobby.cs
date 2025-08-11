@@ -726,17 +726,17 @@ namespace DTAClient.DXGUI.Multiplayer.CnCNet
         {
             if (isInGameRoom)
             {
-                btnLogout.Text = "游戏大厅";
+                btnLogout.Text = "Game Lobby";
                 return;
             }
 
             if (UserINISettings.Instance.PersistentMode)
             {
-                btnLogout.Text = "主菜单";
+                btnLogout.Text = "Main Menu";
                 return;
             }
 
-            btnLogout.Text = "登出";
+            btnLogout.Text = "Log Out";
         }
 
         private void BtnJoinGame_LeftClick(object sender, EventArgs e) => JoinSelectedGame();

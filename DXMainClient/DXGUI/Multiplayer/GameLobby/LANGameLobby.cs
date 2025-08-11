@@ -618,20 +618,20 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
         {
             Locked = false;
 
-            btnLockGame.Text = "锁定游戏";
+            btnLockGame.Text = "Lock Game";
 
             if (manual)
-                AddNotice("你已经解除了当前游戏房间的锁定");
+                AddNotice("You've unlocked the game room.");
         }
 
         protected override void LockGame()
         {
             Locked = true;
 
-            btnLockGame.Text = "解除锁定";
+            btnLockGame.Text = "Unlock Game";
 
             if (Locked)
-                AddNotice("你已经锁定了当前游戏的房间");
+                AddNotice("You've locked the game room.");
         }
 
         protected override void GameProcessExited()

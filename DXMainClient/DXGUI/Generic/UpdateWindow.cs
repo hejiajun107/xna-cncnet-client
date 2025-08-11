@@ -70,7 +70,7 @@ namespace DTAClient.DXGUI.Generic
             lblDescription.Name = "lblDescription";
 
             var lblCurrentFileProgressPercentage = new XNALabel(WindowManager);
-            lblCurrentFileProgressPercentage.Text = "当前文件的下载进度:";
+            lblCurrentFileProgressPercentage.Text = "Progress percentage of current file:";
             lblCurrentFileProgressPercentage.ClientRectangle = new Rectangle(12, 90, 0, 0);
             lblCurrentFileProgressPercentage.Name = "lblCurrentFileProgressPercentage";
 
@@ -92,7 +92,7 @@ namespace DTAClient.DXGUI.Generic
             lblCurrentFile.ClientRectangle = new Rectangle(12, 142, 0, 0);
 
             var lblTotalProgressPercentage = new XNALabel(WindowManager);
-            lblTotalProgressPercentage.Text = "总进度:";
+            lblTotalProgressPercentage.Text = "Total progress percentage:";
             lblTotalProgressPercentage.ClientRectangle = new Rectangle(12, 170, 0, 0);
             lblTotalProgressPercentage.Name = "lblTotalProgressPercentage";
 
@@ -109,12 +109,12 @@ namespace DTAClient.DXGUI.Generic
 
             lblUpdaterStatus = new XNALabel(WindowManager);
             lblUpdaterStatus.Name = "lblUpdaterStatus";
-            lblUpdaterStatus.Text = "准备中";
+            lblUpdaterStatus.Text = "Preparing";
             lblUpdaterStatus.ClientRectangle = new Rectangle(12, 240, 0, 0);
 
             var btnCancel = new XNAClientButton(WindowManager);
             btnCancel.ClientRectangle = new Rectangle(301, 240, UIDesignConstants.BUTTON_WIDTH_133, UIDesignConstants.BUTTON_HEIGHT);
-            btnCancel.Text = "取消";
+            btnCancel.Text = "Cancel";
             btnCancel.LeftClick += BtnCancel_LeftClick;
 
             AddChild(lblDescription);
@@ -149,7 +149,7 @@ namespace DTAClient.DXGUI.Generic
 
             if (CUpdater.DTAVersionState == VersionState.UNKNOWN)
             {
-                XNAMessageBox.Show(WindowManager, "强制更新失败", "检查更新失败.");
+                XNAMessageBox.Show(WindowManager, "Force Update Failure", "Checking for updates failed.");
                 CloseWindow();
                 return;
             }
@@ -201,8 +201,8 @@ namespace DTAClient.DXGUI.Generic
 
             lblCurrentFileProgressPercentageValue.Text = prgCurrentFile.Value.ToString() + "%";
             lblTotalProgressPercentageValue.Text = prgTotal.Value.ToString() + "%";
-            lblCurrentFile.Text = "当前文件: " + currFileName;
-            lblUpdaterStatus.Text = "正在下载文件";
+            lblCurrentFile.Text = "Current file: " + currFileName;
+            lblUpdaterStatus.Text = "Downloading files";
 
             /*/ TODO Improve the updater
              * When the updater thread in DTAUpdater.dll has completed the update, it will
@@ -276,16 +276,16 @@ namespace DTAClient.DXGUI.Generic
 
         public void SetData(string newGameVersion)
         {
-            lblDescription.Text = String.Format("请等待{0}更新到版本{1}." + Environment.NewLine +
-                "一旦更新完成，此窗口将会自动关闭" + Environment.NewLine + Environment.NewLine +
-                "当更新下载完成以后此客户端也会重新启动.", MainClientConstants.GAME_NAME_SHORT, newGameVersion);
-            lblUpdaterStatus.Text = "准备中";
+            lblDescription.Text = String.Format("Please wait while {0} is updated to version {1}." + Environment.NewLine +
+                "This window will automatically close once the update is complete." + Environment.NewLine + Environment.NewLine +
+                "The client may also restart after the update has been downloaded.", MainClientConstants.GAME_NAME_SHORT, newGameVersion);
+            lblUpdaterStatus.Text = "Preparing";
         }
 
         public void ForceUpdate()
         {
             isStartingForceUpdate = true;
-            lblDescription.Text = $"强制更新 {MainClientConstants.GAME_NAME_SHORT} 至最新版本...";
+            lblDescription.Text = $"Force updating {MainClientConstants.GAME_NAME_SHORT} to latest version...";
             lblUpdaterStatus.Text = "Connecting";
             CUpdater.CheckForUpdates();
         }
