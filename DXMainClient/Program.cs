@@ -7,6 +7,7 @@ using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Threading;
 using System.Collections.Generic;
+using Rampastring.Tools;
 
 namespace DTAClient
 {
@@ -59,6 +60,12 @@ namespace DTAClient
             "DiscordRPC",
             "lzo.net",
             "OpenMcdf",
+            "Facepunch.Steamworks.Win64",
+            "steam_api64.dll"
+            //"dll/x64/OpenCvSharpExtern",
+            //"dll/x64/opencv_ffmpeg400_64",
+            //"OpenCvSharp",
+            //"MsgPack"
         };
 
         static List<string> SPECIFIC_LIBRARIES = new List<string>()

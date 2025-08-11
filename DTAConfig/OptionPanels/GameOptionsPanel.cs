@@ -39,6 +39,14 @@ namespace DTAConfig.OptionPanels
 
         private HotkeyConfigurationWindow hotkeyConfigWindow;
 
+
+        //phobos
+        private XNAClientCheckBox chkShowPreview;
+        private XNAClientCheckBox chkShowDigtal;
+
+
+
+
         public override void Initialize()
         {
             base.Initialize();
@@ -110,6 +118,25 @@ namespace DTAConfig.OptionPanels
                 chkTooltips.Bottom + 30, 0, 0);
 
             AddChild(chkShowHiddenObjects);
+
+
+
+
+            chkShowPreview = new XNAClientCheckBox(WindowManager);
+            chkShowPreview.Name = "chkShowPreview";
+            chkShowPreview.ClientRectangle = new Rectangle(
+                lblScrollRate.X + 160,
+                trbScrollRate.Bottom + 20, 0, 0);
+            chkShowPreview.Text = "建造预览";
+
+            chkShowDigtal = new XNAClientCheckBox(WindowManager);
+            chkShowDigtal.Name = "chkShowDigtal";
+            chkShowDigtal.ClientRectangle = new Rectangle(
+                chkShowPreview.X,
+                chkShowPreview.Bottom + 24, 0, 0);
+            chkShowDigtal.Text = "血量数字显示";
+
+
 #else
             chkTooltips.ClientRectangle = new Rectangle(
                 lblScrollRate.X,
@@ -156,7 +183,8 @@ namespace DTAConfig.OptionPanels
             lblNotice.Name = "lblNotice";
             lblNotice.ClientRectangle = new Rectangle(lblPlayerName.X,
                 lblPlayerName.Bottom + 30, 0, 0);
-            lblNotice.Text = "* 如果你已经连接至CnCNet, 你需要登出并重新连接" +
+            lblNotice.Text = "* 玩家名仅允许英文字母或数字组合否则会导致游戏异常" + Environment.NewLine +
+                " 如果你已经连接至CnCNet, 你需要登出并重新连接" +
                 Environment.NewLine + "这样你的新游戏会启用这些设置.";
 
             hotkeyConfigWindow = new HotkeyConfigurationWindow(WindowManager);
@@ -175,6 +203,10 @@ namespace DTAConfig.OptionPanels
             AddChild(chkScrollCoasting);
             AddChild(chkTargetLines);
             AddChild(chkTooltips);
+
+            AddChild(chkShowPreview);
+            AddChild(chkShowDigtal);
+
             AddChild(lblPlayerName);
             AddChild(tbPlayerName);
             AddChild(lblNotice);
@@ -220,6 +252,10 @@ namespace DTAConfig.OptionPanels
             chkTooltips.Checked = IniSettings.Tooltips;
 #if YR
             chkShowHiddenObjects.Checked = IniSettings.ShowHiddenObjects;
+
+            chkShowPreview.Checked = IniSettings.ShowBuildingPlacementPreview;
+            chkShowDigtal.Checked = IniSettings.DigitalDisplayEnabled;
+
 #endif
 
 #if TS
@@ -240,6 +276,8 @@ namespace DTAConfig.OptionPanels
             IniSettings.Tooltips.Value = chkTooltips.Checked;
 #if YR
             IniSettings.ShowHiddenObjects.Value = chkShowHiddenObjects.Checked;
+            IniSettings.ShowBuildingPlacementPreview.Value = chkShowPreview.Checked;
+            IniSettings.DigitalDisplayEnabled.Value = chkShowDigtal.Checked;
 #endif
 
 #if TS

@@ -10,8 +10,14 @@ using DTAClient.DXGUI.Multiplayer.GameLobby;
 using DTAClient.Online;
 using DTAConfig;
 using Microsoft.Xna.Framework;
+using Rampastring.Tools;
 using Rampastring.XNAUI;
+using Rampastring.XNAUI.XNAControls;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 using Updater;
 using SkirmishLobby = DTAClient.DXGUI.Multiplayer.GameLobby.SkirmishLobby;
 
@@ -34,13 +40,79 @@ namespace DTAClient.DXGUI.Generic
 
         private Task updaterInitTask = null;
         private Task mapLoadTask = null;
+        private bool loadended = false;
+
+        private List<string> loadings = new List<string>()
+        {
+            "loadingscreenb.png",
+            "loadingscreenb.png",
+            //"loadingscreenc.png",
+        };
 
         public override void Initialize()
         {
             ClientRectangle = new Rectangle(0, 0, 800, 600);
             Name = "LoadingScreen";
 
-            BackgroundTexture = AssetLoader.LoadTexture("loadingscreen.png");
+            try
+            {
+                var random = new Random();
+                var texutre = loadings.OrderBy(x => random.Next()).FirstOrDefault();
+                BackgroundTexture = AssetLoader.LoadTexture(texutre);
+            }
+            catch (Exception ex)
+            {
+                Logger.Log("error:" + ex.Message);
+                BackgroundTexture = AssetLoader.LoadTexture("loadingscreen.png");
+            }
+
+            try
+            {
+                var blackBG = new XNAExtraPanel(WindowManager);
+                blackBG.Width = Width;
+                blackBG.Height = Height;
+                blackBG.RemapColor = Color.White;
+                BackgroundTexture = AssetLoader.CreateTexture(Color.Black, Width, Height);
+                blackBG.CenterOnParent();
+
+                var loadingMc = new XNAMovieClipBox(WindowManager, "loading.swf");
+                loadingMc.Width = 640;
+                loadingMc.Height = 285;
+                loadingMc.CenterOnParent();
+                loadingMc.Ended += (s, e) =>
+                {
+                    loadingMc.Visible = false;
+                    blackBG.Visible = false;
+                    loadended = true;
+                };
+
+                loadingMc.LeftClick += (s, e) =>
+                {
+                    loadingMc.Visible = false;
+                    blackBG.Visible = false;
+                    loadended = true;
+                };
+
+                var txt = new XNATextBlock(WindowManager);
+                txt.DrawBorders = false;
+                txt.TextColor = Color.White;
+                txt.Text = "《世纪之战》是基于红色警戒2-尤里的复仇的MOD，\n根据EA《命令与征服》系列的Mod创作及使用须知，\nMOD不得用于商业盈利，本MOD不会涉及任何收费项目，\n任何付费渠道获得本MOD您可能上当受骗，请注意甄别。\n作为MOD与EA无从属关系,此产品不受EA官方认可及支持。";
+                txt.Width = 320;
+                txt.Height = 200;
+                txt.X = loadingMc.X + 130;
+                txt.Y = loadingMc.Y + loadingMc.Height + 50;
+                AddChild(blackBG);
+                this.AddChild(loadingMc);
+                AddChild(txt);
+
+            }
+            catch (Exception)
+            {
+                loadended = true;
+            }
+          
+
+
 
             base.Initialize();
 
@@ -111,7 +183,7 @@ namespace DTAClient.DXGUI.Generic
                 gameCollection, cncnetUserData, optionsWindow);
             var gipw = new GameInProgressWindow(WindowManager);
 
-            var skirmishLobby = new SkirmishLobby(WindowManager, topBar, mapLoader.GameModes, discordHandler);
+            var skirmishLobby = new SkirmishLobby(WindowManager, topBar, mapLoader.GameModes, discordHandler, mapLoader);
 
             topBar.SetSecondarySwitch(cncnetLobby);
 
@@ -173,7 +245,7 @@ namespace DTAClient.DXGUI.Generic
 
             if (updaterInitTask == null || updaterInitTask.Status == TaskStatus.RanToCompletion)
             {
-                if (mapLoadTask.Status == TaskStatus.RanToCompletion)
+                if (mapLoadTask.Status == TaskStatus.RanToCompletion && loadended)
                     Finish();
             }
         }

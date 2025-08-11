@@ -14,6 +14,9 @@ using ClientGUI;
 using System.Text;
 using DTAClient.Domain;
 using Microsoft.Xna.Framework.Graphics;
+using System.Windows.Forms;
+using Microsoft.Xna.Framework.Input;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.Menu;
 
 namespace DTAClient.DXGUI.Multiplayer.GameLobby
 {
@@ -226,6 +229,13 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
             }
             else
                 Logger.Log("MultiplayerGameLobby: Saved games are not available!");
+
+
+            NewCustomMapCreated += (s, e) =>
+            {
+                var map = e.MapName;
+                LoadCustomMap(map);
+            };
         }
 
         /// <summary>
@@ -741,6 +751,20 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
         /// </summary>
         protected override void BtnLaunchGame_LeftClick(object sender, EventArgs e)
         {
+            if(CustomRulesEnabled())
+            {
+                if(!CustomRulesConfirmed)
+                {
+                    var dialog = XNAMessageBox.ShowYesNoDialog(WindowManager, "自定义规则须知", $"当前游戏开启了自定义规则，{Environment.NewLine}自定义可能来自非官方渠道，无法保障游戏性及稳定性，{Environment.NewLine}自定义规则中的所有设定与任何BUG都与官方无关， {Environment.NewLine}点击是/否继续以自定义规则启动");
+                    dialog.YesClickedAction += (m) =>
+                    {
+                        CustomRulesConfirmed = true;
+                        BtnLaunchGame_LeftClick(sender, e);
+                    };
+                    return;
+                }    
+            }
+
             if (!IsHost)
             {
                 RequestReadyStatus();
@@ -1045,6 +1069,13 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
         protected override void WriteSpawnIniAdditions(IniFile iniFile)
         {
             base.WriteSpawnIniAdditions(iniFile);
+
+            var dropDown = DropDowns.Where(x => x.Name == "cmbFrameSendRate").FirstOrDefault();
+            if(dropDown != null)
+            {
+                FrameSendRate = int.Parse(dropDown.SelectedItem.Text);
+            }
+
             iniFile.SetIntValue("Settings", "FrameSendRate", FrameSendRate);
             if (MaxAhead > 0)
                 iniFile.SetIntValue("Settings", "MaxAhead", MaxAhead);

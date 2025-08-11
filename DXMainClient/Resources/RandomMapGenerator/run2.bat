@@ -1,0 +1,1 @@
+start ./RandomMapGenerator.exe  -w 72 -h 67 --np 2 --sp 2 --wp 2 --ep 2 -s 0.01 --no-thumbnail --type TEMPERATE -g standard

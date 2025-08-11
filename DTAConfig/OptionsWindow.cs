@@ -34,7 +34,7 @@ namespace DTAConfig
         public override void Initialize()
         {
             Name = "OptionsWindow";
-            ClientRectangle = new Rectangle(0, 0, 576, 475);
+            ClientRectangle = new Rectangle(0, 0, 576 + 92, 475);
             BackgroundTexture = AssetLoader.LoadTextureUncached("optionsbg.png");
 
             tabControl = new XNAClientTabControl(WindowManager);
@@ -48,6 +48,7 @@ namespace DTAConfig
             tabControl.AddTab("CnCNet", UIDesignConstants.BUTTON_WIDTH_92);
             tabControl.AddTab("更新器", UIDesignConstants.BUTTON_WIDTH_92);
             tabControl.AddTab("组件", UIDesignConstants.BUTTON_WIDTH_92);
+            tabControl.AddTab("Reshade", UIDesignConstants.BUTTON_WIDTH_92);
             tabControl.SelectedIndexChanged += TabControl_SelectedIndexChanged;
 
             var btnCancel = new XNAClientButton(WindowManager);
@@ -75,7 +76,8 @@ namespace DTAConfig
                 new GameOptionsPanel(WindowManager, UserINISettings.Instance, topBar),
                 new CnCNetOptionsPanel(WindowManager, UserINISettings.Instance, gameCollection),
                 updaterOptionsPanel,
-                componentsPanel
+                componentsPanel,
+                new ReshadeOptionPanel(WindowManager, UserINISettings.Instance),
             };
 
             if (ClientConfiguration.Instance.ModMode || CUpdater.UPDATEMIRRORS == null || CUpdater.UPDATEMIRRORS.Count < 1)

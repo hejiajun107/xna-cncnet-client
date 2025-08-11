@@ -10,6 +10,7 @@ using DTAConfig;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using Microsoft.Xna.Framework.Media;
+using Newtonsoft.Json;
 using Rampastring.Tools;
 using Rampastring.XNAUI;
 using Rampastring.XNAUI.XNAControls;
@@ -18,8 +19,11 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Threading;
+using System.Windows.Forms;
 using Updater;
+using Keys = Microsoft.Xna.Framework.Input.Keys;
 
 namespace DTAClient.DXGUI.Generic
 {
@@ -112,11 +116,20 @@ namespace DTAClient.DXGUI.Generic
         private XNAClientButton btnCredits;
         private XNAClientButton btnExtras;
 
+        private XNAClientButton btnQQ;
+        private XNAClientButton btnBili;
+
+
+        private XNAMovieClipBox videoBackGround;
+        private XNADynamicLabel lblHintText;
+
+
         /// <summary>
         /// Initializes the main menu's controls.
         /// </summary>
         public override void Initialize()
         {
+
             GameProcessLogic.GameProcessExited += SharedUILogic_GameProcessExited;
 
             Name = nameof(MainMenu);
@@ -220,6 +233,64 @@ namespace DTAClient.DXGUI.Generic
             lblUpdateStatus.LeftClick += LblUpdateStatus_LeftClick;
             lblUpdateStatus.ClientRectangle = new Rectangle(0, 0, UIDesignConstants.BUTTON_WIDTH_160, 20);
 
+
+            lblHintText = new XNADynamicLabel(WindowManager);
+            lblHintText.Name = nameof(lblHintText);
+            lblHintText.ClientRectangle = new Rectangle(0, 0, 1000, 25);
+
+
+
+            btnQQ = new XNAClientButton(WindowManager);
+            btnQQ.Name = nameof(btnQQ);
+            btnQQ.IdleTexture = AssetLoader.LoadTexture("MainMenu/campaign.png");
+            btnQQ.HoverTexture = AssetLoader.LoadTexture("MainMenu/campaign_c.png");
+            btnQQ.HoverSoundEffect = new EnhancedSoundEffect("MainMenu/button.wav");
+            btnQQ.LeftClick += (s, e) => Process.Start("https://jq.qq.com/?wv=1027&k=jCwJpi2B");
+
+            btnBili = new XNAClientButton(WindowManager);
+            btnBili.Name = nameof(btnBili);
+            btnBili.IdleTexture = AssetLoader.LoadTexture("MainMenu/campaign.png");
+            btnBili.HoverTexture = AssetLoader.LoadTexture("MainMenu/campaign_c.png");
+            btnBili.HoverSoundEffect = new EnhancedSoundEffect("MainMenu/button.wav");
+            btnBili.LeftClick += (s,e) => Process.Start("https://space.bilibili.com/38860280");
+
+
+            var btnFactory = new XNAClientButton(WindowManager);
+            btnFactory.Name = nameof(btnFactory);
+            btnFactory.IdleTexture = AssetLoader.LoadTexture("MainMenu/campaign.png");
+            btnFactory.HoverTexture = AssetLoader.LoadTexture("MainMenu/campaign_c.png");
+            btnFactory.HoverSoundEffect = new EnhancedSoundEffect("MainMenu/button.wav");
+            btnFactory.LeftClick += (s, e) => Process.Start("http://diy.racw.top/");
+
+
+            bool videoAllowed = false;
+            try
+            {
+                 videoAllowed = UserINISettings.Instance.ClientAnimationBackground.Value;
+            }
+            catch (Exception){
+                videoAllowed = true;
+            }
+
+            if(videoAllowed)
+            {
+
+                videoBackGround = new XNAMovieClipBox(WindowManager, "bg.swf");
+                videoBackGround.Name = nameof(videoBackGround);
+                //videoMiniBackGround = new XNAVideoBox(WindowManager) { VideoSource = @"./Resources/swindow.mp4" };
+                //videoMiniBackGround.Name = nameof(videoMiniBackGround);
+                //videoMiniBackGround.LeftClick += (s, e) => videoMiniBackGround.Visible = false;
+
+                AddChild(videoBackGround);
+                //AddChild(videoMiniBackGround);
+            }
+
+
+            var campaignImage = new XNAClientButton(WindowManager);
+            campaignImage.Name = nameof(campaignImage);
+            campaignImage.LeftClick += BtnNewCampaign_LeftClick;
+
+
             AddChild(btnNewCampaign);
             AddChild(btnLoadGame);
             AddChild(btnSkirmish);
@@ -233,6 +304,50 @@ namespace DTAClient.DXGUI.Generic
             AddChild(btnExit);
             AddChild(lblCnCNetStatus);
             AddChild(lblCnCNetPlayerCount);
+            AddChild(lblHintText);
+            AddChild(btnQQ);
+            AddChild(btnBili);
+            AddChild(btnFactory);
+            AddChild(campaignImage);
+
+
+            var btnLogoAres = new XNAClientButton(WindowManager);
+            btnLogoAres.Name = nameof(btnLogoAres);
+            btnLogoAres.HoverSoundEffect = new EnhancedSoundEffect("MainMenu/button.wav");
+            btnLogoAres.LeftClick += (s, e) => Process.Start("http://ares-developers.github.io/Ares-docs/index.html");
+
+            var btnLogoPhobos = new XNAClientButton(WindowManager);
+            btnLogoPhobos.Name = nameof(btnLogoPhobos);
+            btnLogoPhobos.HoverSoundEffect = new EnhancedSoundEffect("MainMenu/button.wav");
+            btnLogoPhobos.LeftClick += (s, e) => Process.Start("https://phobos.readthedocs.io/en/latest/index.html");
+
+            var btnLogoDynamicpatcher = new XNAClientButton(WindowManager);
+            btnLogoDynamicpatcher.Name = nameof(btnLogoDynamicpatcher);
+            btnLogoDynamicpatcher.HoverSoundEffect = new EnhancedSoundEffect("MainMenu/button.wav");
+            btnLogoDynamicpatcher.LeftClick += (s, e) => Process.Start("https://github.com/Xkein/YRDynamicPatcher");
+
+            var btnLogoMLP = new XNAClientButton(WindowManager);
+            btnLogoMLP.Name = nameof(btnLogoMLP);
+            btnLogoMLP.HoverSoundEffect = new EnhancedSoundEffect("MainMenu/button.wav");
+            btnLogoMLP.LeftClick += (s, e) => Process.Start("https://space.bilibili.com/29975164");
+
+            var btnLogoTomShader = new XNAClientButton(WindowManager);
+            btnLogoTomShader.Name = nameof(btnLogoTomShader);
+            btnLogoTomShader.HoverSoundEffect = new EnhancedSoundEffect("MainMenu/button.wav");
+            btnLogoTomShader.LeftClick += (s, e) => Process.Start("https://space.bilibili.com/16046937");
+
+            var btnLogoCncnet = new XNAClientButton(WindowManager);
+            btnLogoCncnet.Name = nameof(btnLogoCncnet);
+            btnLogoCncnet.HoverSoundEffect = new EnhancedSoundEffect("MainMenu/button.wav");
+            btnLogoCncnet.LeftClick += (s, e) => Process.Start("https://cncnet.org/");
+
+            AddChild(btnLogoAres);
+            AddChild(btnLogoPhobos);
+            AddChild(btnLogoDynamicpatcher);
+            AddChild(btnLogoMLP);
+            AddChild(btnLogoTomShader);
+            AddChild(btnLogoCncnet);
+
 
             if (!ClientConfiguration.Instance.ModMode)
             {
@@ -265,6 +380,9 @@ namespace DTAClient.DXGUI.Generic
             innerPanel.UpdateWindow.UpdateCancelled += UpdateWindow_UpdateCancelled;
             innerPanel.UpdateWindow.UpdateFailed += UpdateWindow_UpdateFailed;
 
+            innerPanel.UpdateReDownloadWindow.UpdateReDownloadDeclined += UpdateReDownload_UpdateDeclined;
+
+
             this.ClientRectangle = new Rectangle((WindowManager.RenderResolutionX - Width) / 2,
                 (WindowManager.RenderResolutionY - Height) / 2,
                 Width, Height);
@@ -292,6 +410,7 @@ namespace DTAClient.DXGUI.Generic
             CUpdater.Restart += CUpdater_Restart;
 
             SetButtonHotkeys(true);
+      
         }
 
         private void SetButtonHotkeys(bool enableHotkeys)
@@ -552,12 +671,12 @@ namespace DTAClient.DXGUI.Generic
             UpdateInProgress = false;
 
             innerPanel.Show(null); // Darkening
-            XNAMessageBox msgBox = new XNAMessageBox(WindowManager, "Update failed",
-                string.Format("An error occured while updating. Returned error was: {0}" +
+            XNAMessageBox msgBox = new XNAMessageBox(WindowManager, "更新失败",
+                string.Format("更新时发生了错误. 错误编号是: {0}" +
                 Environment.NewLine + Environment.NewLine +
-                "If you are connected to the Internet and your firewall isn't blocking" + Environment.NewLine +
-                "{1}, and the issue is reproducible, contact us at " + Environment.NewLine +
-                "{2} for support.",
+                "如果你连接了互联网，请确保没有被防火墙拦截" + Environment.NewLine +
+                "{1}, 如果该问题反复出现,可以联系我们" + Environment.NewLine +
+                "{2} 获得支持.也可以尝试点击版本号，在更新日志中获取下载地址手动下载",
                 e.Reason, CUpdater.CURRENT_LAUNCHER_NAME, MainClientConstants.SUPPORT_URL_SHORT), XNAMessageBoxButtons.OK);
             msgBox.OKClickedAction = MsgBox_OKClicked;
             msgBox.Show();
@@ -619,6 +738,29 @@ namespace DTAClient.DXGUI.Generic
         /// </summary>
         private void CheckForUpdates()
         {
+            if (!string.IsNullOrEmpty(CUpdater.GameVersion))
+            {
+                try
+                {
+                    using (var client = new HttpClient())
+                    {
+                        var resultStr = client.GetStringAsync($"http://www.racw.top/updates/NeedDownloadNew?version={CUpdater.GameVersion}").Result;
+                        var data = JsonConvert.DeserializeObject<VersionCheckDownloadResult>(resultStr);
+                        if (data.NeedDownload)
+                        {
+                            innerPanel.UpdateReDownloadWindow.SetDescription(data);
+                            //需要重新下载
+                            innerPanel.Show(innerPanel.UpdateReDownloadWindow);
+                            return;
+                        }
+                    }
+                }catch(Exception)
+                {
+                    lblUpdateStatus.Text = "检查更新失败...";
+                    return;
+                }
+            }
+
             CUpdater.CheckForUpdates();
             lblUpdateStatus.Enabled = false;
             lblUpdateStatus.Text = "检查更新中...";
@@ -712,6 +854,16 @@ namespace DTAClient.DXGUI.Generic
             lblUpdateStatus.Enabled = true;
             lblUpdateStatus.DrawUnderline = true;
         }
+
+        private void UpdateReDownload_UpdateDeclined(object sender, EventArgs e)
+        {
+            innerPanel.Hide();
+            lblUpdateStatus.Text = "需要重新下载,点击查看.";
+            lblUpdateStatus.Enabled = true;
+            lblUpdateStatus.DrawUnderline = true;
+        }
+        
+
 
         /// <summary>
         /// Called when the user has accepted an update.

@@ -23,7 +23,13 @@ namespace DTAClient.Domain
             PlayerAlwaysOnNormalDifficulty = iniFile.GetBooleanValue(sectionName, nameof(PlayerAlwaysOnNormalDifficulty), false);
 
             GUIDescription = GUIDescription.Replace("@", Environment.NewLine);
+
+            Group = iniFile.GetStringValue(sectionName, nameof(Group), "");
+
+            Key = sectionName;
         }
+
+        public string Key { get; set; }
 
         public int CD { get; }
         public int Side { get; }
@@ -36,5 +42,7 @@ namespace DTAClient.Domain
         public bool Enabled { get; }
         public bool BuildOffAlly { get; }
         public bool PlayerAlwaysOnNormalDifficulty { get; }
+
+        public string Group { get; set; }
     }
 }

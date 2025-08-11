@@ -48,41 +48,42 @@ namespace DTAClient.Domain.Multiplayer.CnCNet
 
         private static int GetCnCNetPlayerCount()
         {
-            try
-            {
-                WebClient client = new WebClient();
+            return -1;
+            //try
+            //{
+            //    WebClient client = new WebClient();
 
-                Stream data = client.OpenRead("http://api.cncnet.org/status");
+            //    Stream data = client.OpenRead("http://api.cncnet.org/status");
                 
-                string info = string.Empty;
+            //    string info = string.Empty;
 
-                using (StreamReader reader = new StreamReader(data))
-                {
-                    info = reader.ReadToEnd();
-                }
+            //    using (StreamReader reader = new StreamReader(data))
+            //    {
+            //        info = reader.ReadToEnd();
+            //    }
 
-                info = info.Replace("{", String.Empty);
-                info = info.Replace("}", String.Empty);
-                info = info.Replace("\"", String.Empty);
-                string[] values = info.Split(new char[] { ',' });
+            //    info = info.Replace("{", String.Empty);
+            //    info = info.Replace("}", String.Empty);
+            //    info = info.Replace("\"", String.Empty);
+            //    string[] values = info.Split(new char[] { ',' });
 
-                int numGames = -1;
+            //    int numGames = -1;
 
-                foreach (string value in values)
-                {
-                    if (value.Contains(cncnetLiveStatusIdentifier))
-                    {
-                        numGames = Convert.ToInt32(value.Substring(cncnetLiveStatusIdentifier.Length + 1));
-                        return numGames;
-                    }
-                }
+            //    foreach (string value in values)
+            //    {
+            //        if (value.Contains(cncnetLiveStatusIdentifier))
+            //        {
+            //            numGames = Convert.ToInt32(value.Substring(cncnetLiveStatusIdentifier.Length + 1));
+            //            return numGames;
+            //        }
+            //    }
 
-                return numGames;
-            }
-            catch
-            {
-                return -1;
-            }
+            //    return numGames;
+            //}
+            //catch
+            //{
+            //    return -1;
+            //}
         }
     }
 

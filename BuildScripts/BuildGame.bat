@@ -8,7 +8,7 @@ echo Compiling client for %configuration%
 
 call Build %configuration% SharpDX
 call Build %configuration% WindowsGL
-call Build %configuration% XNAFramework
+@REM call Build %configuration% XNAFramework
 
 if errorlevel 1 goto error
 

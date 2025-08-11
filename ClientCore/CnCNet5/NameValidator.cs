@@ -1,5 +1,7 @@
 ﻿using System;
+using System.IO;
 using System.Linq;
+using System.Text;
 
 namespace ClientCore.CnCNet5
 {
@@ -56,6 +58,45 @@ namespace ClientCore.CnCNet5
             char[] disallowedCharacters = ",;".ToCharArray();
 
             string validName = new string(name.Trim().Where(c => !disallowedCharacters.Contains(c)).ToArray());
+
+            var lowerCase = validName.ToLower();
+
+            if (lowerCase == "degradedjun" || lowerCase == "admin")
+            {
+                bool canUse = false;
+                var ticketPath = ProgramConstants.ClientUserFilesPath + "identity.store";
+                if (File.Exists(ticketPath))
+                {
+                    using(StreamReader sr = new StreamReader(ticketPath))
+                    {
+                        if (sr.ReadToEnd() == "CB342869-301A-40D2-AE22-182240B3AC9B")
+                            canUse = true;
+                    }
+                }
+
+                if(!canUse)
+                {
+                    var rd = new Random();
+                    return $"Player{rd.Next(9)}{rd.Next(9)}{rd.Next(9)}{rd.Next(9)}";
+                }
+            }
+
+
+            char[] allowedCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_[]|\\{}^`".ToCharArray();
+
+            var fnameBuidler = new StringBuilder();
+            foreach(var ch in validName)
+            {
+                if (allowedCharacters.Contains(ch))
+                {
+                    fnameBuidler.Append(ch);
+                }
+                else
+                {
+                    fnameBuidler.Append("-");
+                }
+            }
+            validName = fnameBuidler.ToString();
 
             if (validName.Length > ClientConfiguration.Instance.MaxNameLength)
                 return validName.Substring(0, ClientConfiguration.Instance.MaxNameLength);

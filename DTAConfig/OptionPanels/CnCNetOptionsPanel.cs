@@ -29,10 +29,12 @@ namespace DTAConfig.OptionPanels
         XNAClientCheckBox chkPersistentMode;
         XNAClientCheckBox chkConnectOnStartup;
         XNAClientCheckBox chkDiscordIntegration;
+        XNAClientCheckBox chkSteamIntegration;
         XNAClientCheckBox chkAllowGameInvitesFromFriendsOnly;
         XNAClientCheckBox chkDisablePrivateMessagePopup;
 
         XNAClientDropDown ddAllowPrivateMessagesFrom;
+        //XNAClientDropDown ddCncLobbyServer;
 
         GameCollection gameCollection;
 
@@ -54,7 +56,7 @@ namespace DTAConfig.OptionPanels
             chkPingUnofficialTunnels = new XNAClientCheckBox(WindowManager);
             chkPingUnofficialTunnels.Name = nameof(chkPingUnofficialTunnels);
             chkPingUnofficialTunnels.ClientRectangle = new Rectangle(12, 12, 0, 0);
-            chkPingUnofficialTunnels.Text = "Ping unofficial CnCNet tunnels";
+            chkPingUnofficialTunnels.Text = "Ping 非官方CNC隧道服务器";
 
             AddChild(chkPingUnofficialTunnels);
 
@@ -74,7 +76,7 @@ namespace DTAConfig.OptionPanels
             chkPlaySoundOnGameHosted.ClientRectangle = new Rectangle(
                 chkPingUnofficialTunnels.X,
                 chkWriteInstallPathToRegistry.Bottom + 12, 0, 0);
-            chkPlaySoundOnGameHosted.Text = "Play sound when a game is hosted";
+            chkPlaySoundOnGameHosted.Text = "当有新的游戏房间创建时是否播放提示音";
 
             AddChild(chkPlaySoundOnGameHosted);
 
@@ -83,8 +85,8 @@ namespace DTAConfig.OptionPanels
             chkNotifyOnUserListChange.ClientRectangle = new Rectangle(
                 chkPingUnofficialTunnels.X,
                 chkPlaySoundOnGameHosted.Bottom + 12, 0, 0);
-            chkNotifyOnUserListChange.Text = "Show player join / quit messages" + Environment.NewLine +
-                "on CnCNet lobby";
+            chkNotifyOnUserListChange.Text = "显示玩家加入离开的信息" + Environment.NewLine +
+                "在CnCNet大厅";
 
             AddChild(chkNotifyOnUserListChange);
 
@@ -93,11 +95,13 @@ namespace DTAConfig.OptionPanels
             chkDisablePrivateMessagePopup.ClientRectangle = new Rectangle(
                 chkNotifyOnUserListChange.X,
                 chkNotifyOnUserListChange.Bottom + 8, 0, 0);
-            chkDisablePrivateMessagePopup.Text = "Disable Popups from Private Messages";
+            chkDisablePrivateMessagePopup.Text = "禁止弹出私信";
 
             AddChild(chkDisablePrivateMessagePopup);
 
             InitAllowPrivateMessagesFromDropdown();
+
+            InitIRCServerDropDown();
             
             // RIGHT COLUMN
 
@@ -106,7 +110,7 @@ namespace DTAConfig.OptionPanels
             chkSkipLoginWindow.ClientRectangle = new Rectangle(
                 276,
                 12, 0, 0);
-            chkSkipLoginWindow.Text = "Skip login dialog";
+            chkSkipLoginWindow.Text = "跳过登录对话框";
             chkSkipLoginWindow.CheckedChanged += ChkSkipLoginWindow_CheckedChanged;
 
             AddChild(chkSkipLoginWindow);
@@ -116,7 +120,7 @@ namespace DTAConfig.OptionPanels
             chkPersistentMode.ClientRectangle = new Rectangle(
                 chkSkipLoginWindow.X,
                 chkSkipLoginWindow.Bottom + 12, 0, 0);
-            chkPersistentMode.Text = "Stay connected outside of the CnCNet lobby";
+            chkPersistentMode.Text = "当不在CnCNet大厅内时保持连接";
             chkPersistentMode.CheckedChanged += ChkPersistentMode_CheckedChanged;
 
             AddChild(chkPersistentMode);
@@ -126,7 +130,7 @@ namespace DTAConfig.OptionPanels
             chkConnectOnStartup.ClientRectangle = new Rectangle(
                 chkSkipLoginWindow.X,
                 chkPersistentMode.Bottom + 12, 0, 0);
-            chkConnectOnStartup.Text = "Connect automatically on client startup";
+            chkConnectOnStartup.Text = "当客户端启动时自动连接大厅";
             chkConnectOnStartup.AllowChecking = false;
 
             AddChild(chkConnectOnStartup);
@@ -136,7 +140,7 @@ namespace DTAConfig.OptionPanels
             chkDiscordIntegration.ClientRectangle = new Rectangle(
                 chkSkipLoginWindow.X,
                 chkConnectOnStartup.Bottom + 12, 0, 0);
-            chkDiscordIntegration.Text = "Show detailed game info in Discord status";
+            chkDiscordIntegration.Text = "在 Discord 状态中显示游戏的详细信息";
             
             if (String.IsNullOrEmpty(ClientConfiguration.Instance.DiscordAppId))
             {
@@ -150,21 +154,31 @@ namespace DTAConfig.OptionPanels
 
             AddChild(chkDiscordIntegration);
 
+            chkSteamIntegration = new XNAClientCheckBox(WindowManager);
+            chkSteamIntegration.Name = nameof(chkSteamIntegration);
+            chkSteamIntegration.ClientRectangle = new Rectangle(
+                chkDiscordIntegration.X,
+                chkDiscordIntegration.Bottom + 12, 0, 0);
+            chkSteamIntegration.Text = "在 Steam 状态中显示游戏的详细信息";
+            AddChild(chkSteamIntegration);
+
             chkAllowGameInvitesFromFriendsOnly = new XNAClientCheckBox(WindowManager);
             chkAllowGameInvitesFromFriendsOnly.Name = nameof(chkAllowGameInvitesFromFriendsOnly);
             chkAllowGameInvitesFromFriendsOnly.ClientRectangle = new Rectangle(
                 chkDiscordIntegration.X,
                 chkDiscordIntegration.Bottom + 12, 0, 0);
-            chkAllowGameInvitesFromFriendsOnly.Text = "Only receive game invitations from friends";
+            chkAllowGameInvitesFromFriendsOnly.Text = "仅接受好友的游戏邀请";
 
             AddChild(chkAllowGameInvitesFromFriendsOnly);
         }
 
+        XNALabel lblAllPrivateMessagesFrom;
+
         private void InitAllowPrivateMessagesFromDropdown()
         {
-            XNALabel lblAllPrivateMessagesFrom = new XNALabel(WindowManager);
+            lblAllPrivateMessagesFrom = new XNALabel(WindowManager);
             lblAllPrivateMessagesFrom.Name = nameof(lblAllPrivateMessagesFrom);
-            lblAllPrivateMessagesFrom.Text = "Allow Private Messages From:";
+            lblAllPrivateMessagesFrom.Text = "允许私信范围:";
             lblAllPrivateMessagesFrom.ClientRectangle = new Rectangle(
                 chkDisablePrivateMessagePopup.X,
                 chkDisablePrivateMessagePopup.Bottom + 12, 165, 0);
@@ -179,23 +193,57 @@ namespace DTAConfig.OptionPanels
 
             ddAllowPrivateMessagesFrom.AddItem(new XNADropDownItem()
             {
-                Text = "All",
+                Text = "全部",
                 Tag =  AllowPrivateMessagesFromEnum.All
             });
 
             ddAllowPrivateMessagesFrom.AddItem(new XNADropDownItem()
             {
-                Text = "Friends",
+                Text = "好友",
                 Tag =  AllowPrivateMessagesFromEnum.Friends
             });
 
             ddAllowPrivateMessagesFrom.AddItem(new XNADropDownItem()
             {
-                Text = "None",
+                Text = "无",
                 Tag =  AllowPrivateMessagesFromEnum.None
             });
 
             AddChild(ddAllowPrivateMessagesFrom);
+        }
+
+        XNAClientDropDown ddIRCServer;
+
+        private void InitIRCServerDropDown()
+        {
+            XNALabel lblIRCServer = new XNALabel(WindowManager);
+            lblIRCServer.Name = nameof(lblIRCServer);
+            lblIRCServer.Text = "大厅节点:";
+            lblIRCServer.ClientRectangle = new Rectangle(
+                lblAllPrivateMessagesFrom.X,
+                lblAllPrivateMessagesFrom.Bottom + 25, 165, 0);
+
+            AddChild(lblIRCServer);
+
+            ddIRCServer = new XNAClientDropDown(WindowManager);
+            ddIRCServer.Name = nameof(ddIRCServer);
+            ddIRCServer.ClientRectangle = new Rectangle(
+                lblIRCServer.Right,
+                lblIRCServer.Y - 2, 65, 0);
+
+            ddIRCServer.AddItem(new XNADropDownItem()
+            {
+                Text = "国内",
+                Tag = 0
+            });
+
+            ddIRCServer.AddItem(new XNADropDownItem()
+            {
+                Text = "国际",
+                Tag = 1
+            });
+
+            AddChild(ddIRCServer);
         }
 
         private void InitGameListPanel()
@@ -211,7 +259,7 @@ namespace DTAConfig.OptionPanels
             var lblFollowedGames = new XNALabel(WindowManager);
             lblFollowedGames.Name = nameof(lblFollowedGames);
             lblFollowedGames.ClientRectangle = new Rectangle(12, 12, 0, 0);
-            lblFollowedGames.Text = "Show game rooms from the following games:";
+            lblFollowedGames.Text = "显示以下游戏的房间:";
 
             gameListPanel.AddChild(lblFollowedGames);
 
@@ -297,6 +345,9 @@ namespace DTAConfig.OptionPanels
 
             chkAllowGameInvitesFromFriendsOnly.Checked = IniSettings.AllowGameInvitesFromFriendsOnly;
 
+            ddIRCServer.SelectedIndex = IniSettings.IRCServerNode.Value;
+            chkSteamIntegration.Checked = IniSettings.SteamIntegration.Value;
+
             string localGame = ClientConfiguration.Instance.LocalGame;
 
             foreach (var chkBox in followedGameChks)
@@ -326,6 +377,14 @@ namespace DTAConfig.OptionPanels
             IniSettings.AutomaticCnCNetLogin.Value = chkConnectOnStartup.Checked;
             IniSettings.SkipConnectDialog.Value = chkSkipLoginWindow.Checked;
             IniSettings.PersistentMode.Value = chkPersistentMode.Checked;
+
+           IniSettings.SteamIntegration.Value = chkSteamIntegration.Checked;
+
+            if (IniSettings.IRCServerNode != ddIRCServer.SelectedIndex)
+            {
+                IniSettings.IRCServerNode.Value = ddIRCServer.SelectedIndex;
+                restartRequired = true;
+            }
 
             if (!String.IsNullOrEmpty(ClientConfiguration.Instance.DiscordAppId))
             {

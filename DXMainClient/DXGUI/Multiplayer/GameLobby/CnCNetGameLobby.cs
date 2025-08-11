@@ -982,7 +982,16 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
             int frameSendRate = Conversions.IntFromString(parts[partIndex + 3], FrameSendRate);
             if (frameSendRate != FrameSendRate)
             {
+                if (frameSendRate == 0)
+                {
+                    frameSendRate = 1;
+                }
+                if (frameSendRate >= 7)
+                {
+                    frameSendRate = 7;
+                }
                 FrameSendRate = frameSendRate;
+             
                 AddNotice("The game host has changed FrameSendRate (order lag) to " + frameSendRate);
             }
 

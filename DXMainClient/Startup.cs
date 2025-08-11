@@ -14,6 +14,7 @@ using System.Linq;
 using DTAClient.Online;
 using ClientCore.INIProcessing;
 using System.Threading.Tasks;
+using Steamworks;
 
 namespace DTAClient
 {
@@ -112,6 +113,23 @@ namespace DTAClient
 
             // Start INI file preprocessor
             PreprocessorBackgroundTask.Instance.Run();
+
+            if (UserINISettings.Instance.SteamIntegration)
+            {
+                try
+                {
+                    Logger.Log("Steam init called");
+                    SteamClient.Init(2229850);
+
+                    //SteamFriends.SetRichPresence("steam_display", "#Status");
+                    _ = SteamFriends.SetRichPresence("status", "Is playing mod CenturyWar");
+                }  
+                catch (System.Exception e)
+                {
+                    Logger.Log("Steam init failed: " + e.Message);
+                    // Couldn't init for some reason (steam is closed etc)
+                }
+            }
 
             GameClass gameClass = new GameClass();
             gameClass.Run();

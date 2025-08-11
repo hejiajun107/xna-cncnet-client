@@ -15,7 +15,14 @@ using System.Linq;
 using DTAClient.DXGUI.Multiplayer.CnCNet;
 using DTAClient.Online;
 using DTAClient.Online.EventArguments;
-
+using DTAClient.Domain.Multiplayer.CnCNet;
+using DTAClient.DXGUI.Generic;
+using System.Drawing;
+using Rectangle = Microsoft.Xna.Framework.Rectangle;
+using Color = Microsoft.Xna.Framework.Color;
+using Point = Microsoft.Xna.Framework.Point;
+using System.Diagnostics;
+using System.Runtime.Remoting.Metadata.W3cXsd2001;
 
 namespace DTAClient.DXGUI.Multiplayer.GameLobby
 {
@@ -60,6 +67,7 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
             this.GameModes = GameModes;
             this.isMultiplayer = isMultiplayer;
             this.discordHandler = discordHandler;
+
         }
 
         private string _iniSectionName;
@@ -174,6 +182,9 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
         protected EventHandler<MultiplayerNameRightClickedEventArgs> MultiplayerNameRightClicked;
 
+        protected EventHandler<NewCustomMapEvent> NewCustomMapCreated;
+
+
         /// <summary>
         /// If set, the client will remove all starting waypoints from the map
         /// before launching it.
@@ -186,6 +197,9 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
         private XNAContextMenu loadSaveGameOptionsMenu { get; set; }
         
         private LoadOrSaveGameOptionPresetWindow loadOrSaveGameOptionPresetWindow;
+
+        private DarkeningPanel randomMapPanel;
+
 
         public override void Initialize()
         {
@@ -327,7 +341,7 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
             btnPickRandomMap = new XNAClientButton(WindowManager);
             btnPickRandomMap.Name = "btnPickRandomMap";
             btnPickRandomMap.ClientRectangle = new Rectangle(btnLaunchGame.Right + 157 , btnLaunchGame.Y, UIDesignConstants.BUTTON_WIDTH_133, UIDesignConstants.BUTTON_HEIGHT);
-            btnPickRandomMap.Text = "选择随机地图";
+            btnPickRandomMap.Text = "生成随机地图";
             btnPickRandomMap.LeftClick += BtnPickRandomMap_LeftClick;
             btnPickRandomMap.Disable();
 
@@ -385,6 +399,84 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
             AddChild(btnLaunchGame);
             AddChild(btnLeaveGame);
             AddChild(btnPickRandomMap);
+
+
+            randomMapPanel = new DarkeningPanel(WindowManager);
+            AddChild(randomMapPanel);
+
+            RandomMapOptionWindow rmop = new RandomMapOptionWindow(WindowManager);
+            randomMapPanel.AddChild(rmop);
+            randomMapPanel.Tag = rmop;
+            rmop.Cancelled += (s, e) => { randomMapPanel.Hide(); };
+            rmop.MapCreated += (s, e) => 
+            {
+                rmop.StartCreate();
+                var args = GetRandomMapArgs(e);
+
+                Process process = new Process();
+                process.StartInfo.FileName = "cmd.exe";
+                var generatorPath = (Environment.CurrentDirectory + "/Resources/RandomMapGenerator").Replace("\\","/");
+                process.StartInfo.WorkingDirectory = generatorPath + "/";
+                //process.StartInfo.Arguments = $"start {generatorPath}/RandomMapGenerator.exe {args}";
+                process.StartInfo.WindowStyle = ProcessWindowStyle.Hidden;
+                process.StartInfo.UseShellExecute = false;   //是否使用操作系统shell启动 
+                process.StartInfo.CreateNoWindow = true;   //是否在新窗口中启动该进程的值 (不显示程序窗口)
+                process.StartInfo.RedirectStandardInput = true;//接受来自调用程序的输入信息
+                process.StartInfo.RedirectStandardOutput = true;//由调用程序获取输出信息
+                process.StartInfo.RedirectStandardError = true;//重定向标准错误输出
+                process.StartInfo.FileName = $"{generatorPath}/RandomMapGenerator.exe";
+                process.StartInfo.Arguments = args;
+                process.Start();
+                //process.StandardInput.WriteLine($"start {generatorPath}/RandomMapGenerator.exe {args}");
+                //process.StandardInput.WriteLine("exit");
+                process.WaitForExit();  //等待程序执行完退出进程
+                process.Close();
+
+                var mapPath = (Environment.CurrentDirectory + "/Maps/Custom/").Replace("\\", "/");
+
+
+                var output = Path.Combine(generatorPath, "Output/随机地图.yrm");
+                var dest = Path.Combine(mapPath, "随机地图{num}.map");
+                
+                if(File.Exists(output))
+                {
+                    var created = false;
+                    for (var i = 1; i <= 10; i++)
+                    {
+                        var rdest = dest.Replace("{num}", i.ToString());
+                        if (!File.Exists(rdest))
+                        {
+                            File.Copy(output, rdest, true);
+                            created = true;
+                            NewCustomMapCreated?.Invoke(this,new NewCustomMapEvent($"随机地图{i}"));
+
+                            break;
+                        }
+                    }
+
+                    if(!created)
+                    {
+                        XNAMessageBox.Show(WindowManager, "创建随机地图失败", "随机地图数量过多，请先删除原有的随机地图（右键地图选择删除）");
+                    }
+                    else
+                    {
+                        ListMaps();
+                        XNAMessageBox.Show(WindowManager, "信息", "随机地图创建成功！");
+                    }
+                }
+
+
+
+                randomMapPanel.Hide();
+
+            };
+            //gcw.LoadedGameCreated += Gcw_LoadedGameCreated;
+
+            randomMapPanel.Hide();
+        
+
+
+
         }
 
         private void InitializeGameOptionsPanel()
@@ -508,7 +600,7 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
                 ChangeMap(GameMode, Map);
         }
 
-        private void ListMaps()
+        protected void ListMaps()
         {
             lbMapList.SelectedIndexChanged -= LbMapList_SelectedIndexChanged;
 
@@ -632,21 +724,62 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
         private void PickRandomMap()
         {
-            int totalPlayerCount = Players.Count(p => p.SideId < ddPlayerSides[0].Items.Count - 1)
-                   + AIPlayers.Count;
-            List<Map> maps = GetMapList(totalPlayerCount);
-            if (maps.Count < 1)
-                return;
 
-            int random = new Random().Next(0, maps.Count);
-            Map = maps[random];
+           
 
-            Logger.Log("PickRandomMap: Rolled " + random + " out of " + maps.Count + ". Picked map: " + Map.Name);
+            randomMapPanel.Show();
+            var gcw = (RandomMapOptionWindow)randomMapPanel.Tag;
 
-            ChangeMap(GameMode, Map);
-            tbMapSearch.Text = string.Empty;
-            tbMapSearch.OnSelectedChanged();
-            ListMaps();
+            gcw.Refresh();
+
+
+            //int totalPlayerCount = Players.Count(p => p.SideId < ddPlayerSides[0].Items.Count - 1)
+            //       + AIPlayers.Count;
+            //List<Map> maps = GetMapList(totalPlayerCount);
+            //if (maps.Count < 1)
+            //    return;
+
+            //int random = new Random().Next(0, maps.Count);
+            //Map = maps[random];
+
+            //Logger.Log("PickRandomMap: Rolled " + random + " out of " + maps.Count + ". Picked map: " + Map.Name);
+
+            //ChangeMap(GameMode, Map);
+            //tbMapSearch.Text = string.Empty;
+            //tbMapSearch.OnSelectedChanged();
+            //ListMaps();
+        }
+
+        private string GetRandomMapArgs(RandomMapCreationEventArgs args)
+        {
+            var random = new Random();
+
+            var sizeW = (args.MapSize + 1) * 40 + random.Next(20, 40);
+            var sizeH = (args.MapSize + 1) * 40 + random.Next(20, 40);
+
+            var s = args.Damage == 0 ? 0 : (args.Damage == 1 ? 0.02 : 0.06);
+
+
+            List<int> dirs = new List<int>() { 0, 0, 1, 1, 2, 2, 3, 3 };
+            bool straight = random.Next(10) > 5 ? true : false;
+
+            dirs = dirs.OrderBy(x => random.Next(100)).ToList();
+
+            var result = dirs.Take(args.MaxPlayers).ToList();
+
+            var dirargs = "";
+            if(straight)
+            {
+                dirargs = $"--nep {result.Count(x => x == 0)} --nwp {result.Count(x=>x==1)} --sep {result.Count(x => x == 2)} --swp {result.Count(x => x == 3)}";
+            }
+            else
+            {
+                dirargs = $"--np {result.Count(x => x == 0)} --sp {result.Count(x => x == 1)} --wp {result.Count(x => x == 2)} --ep {result.Count(x => x == 3)}";
+            }
+
+            string arg = $"-w {sizeW} -h {sizeH} {dirargs} -s {s}{(args.Damage > 0 ? " -d " : " ")}--type {args.Type} -g standard";
+
+            return arg;
         }
 
         private List<Map> GetMapList(int playerCount)
@@ -866,7 +999,22 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
             }
         }
 
+        protected bool CustomRulesConfirmed { get; set; } = false;
+
+        protected bool CustomRulesEnabled()
+        {
+            foreach (var chk in CheckBoxes)
+            {
+                if (chk.Name == "chkDiyRules")
+                {
+                    return chk.Checked;
+                }
+            }
+            return false;
+        }
+
         protected abstract void BtnLaunchGame_LeftClick(object sender, EventArgs e);
+       
 
         protected abstract void BtnLeaveGame_LeftClick(object sender, EventArgs e);
 
@@ -1221,6 +1369,8 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
                 otherId++;
             }
 
+
+
             // The spawner assigns players to SpawnX houses based on their in-game color index
             List<int> multiCmbIndexes = new List<int>();
             var sortedColorList = MPColors.OrderBy(mpc => mpc.GameColorIndex).ToList();
@@ -1283,6 +1433,7 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
                         startingWaypoint);
                 }
             }
+
 
             spawnIni.WriteIniFile();
 
@@ -1411,6 +1562,16 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
             mapIni.MoveSectionToFirst("MultiplayerDialogSettings"); // Required by YR
 
             ManipulateStartingLocations(mapIni, houseInfos);
+
+
+
+            //特殊活动INI
+            if (DateTime.Now.Month == 10 && DateTime.Now.Day >= 1 && DateTime.Now.Day <= 15 && AIPlayers.Count > 0)
+            {
+                //国庆限定INI
+                mapIni.SetStringValue("V5", "Prerequisite", "ZGKXY");
+                mapIni.SetStringValue("V5", "UIName", "Name:V5SP");
+            }
 
             mapIni.WriteIniFile(ProgramConstants.GamePath + ProgramConstants.SPAWNMAP_INI);
         }
@@ -2233,5 +2394,16 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
         }
 
         protected abstract bool AllowPlayerOptionsChange();
+    }
+
+    public class NewCustomMapEvent : EventArgs
+    {
+        public NewCustomMapEvent(string mapName)
+        {
+            MapName = mapName;
+        }
+
+        public string MapName { get; set; }
+
     }
 }

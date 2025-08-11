@@ -28,3 +28,12 @@ Icon?
 .directory
 
 .idea/
+/DXMainClient/Resources/DTA/bg.xnb
+/DXMainClient/Resources/DTA/bg.wmv
+/DXMainClient/Resources/bg.wmv
+/DXMainClient/Resources/bg.xnb
+/DXMainClient/Resources/bg.mp4
+/DXMainClient/Resources/*.mp4
+/DXMainClient/Resources/RandomMapGenerator/MapUnits/DESERT/debug
+/DXMainClient/Resources/RandomMapGenerator/Output
+/DXMainClient/Resources/RandomMapGenerator/log

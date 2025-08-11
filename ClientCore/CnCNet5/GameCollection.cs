@@ -33,38 +33,38 @@ namespace ClientCore.CnCNet5
                     Texture = AssetLoader.TextureFromImage(Resources.dtaicon)
                 },
 
-                new CnCNetGame()
-                {
-                    ChatChannel = "#cncnet-ti",
-                    ClientExecutableName = "TI_Launcher.exe",
-                    GameBroadcastChannel = "#cncnet-ti-games",
-                    InternalName = "ti",
-                    RegistryInstallPath = "HKCU\\Software\\TwistedInsurrection",
-                    UIName = "Twisted Insurrection",
-                    Texture = AssetLoader.TextureFromImage(Resources.tiicon)
-                },
+                //new CnCNetGame()
+                //{
+                //    ChatChannel = "#cncnet-ti",
+                //    ClientExecutableName = "TI_Launcher.exe",
+                //    GameBroadcastChannel = "#cncnet-ti-games",
+                //    InternalName = "ti",
+                //    RegistryInstallPath = "HKCU\\Software\\TwistedInsurrection",
+                //    UIName = "Twisted Insurrection",
+                //    Texture = AssetLoader.TextureFromImage(Resources.tiicon)
+                //},
 
-                new CnCNetGame()
-                {
-                    ChatChannel = "#cncnet-ts",
-                    ClientExecutableName = "TiberianSun.exe",
-                    GameBroadcastChannel = "#cncnet-ts-games",
-                    InternalName = "ts",
-                    RegistryInstallPath = "HKLM\\Software\\Westwood\\Tiberian Sun",
-                    UIName = "Tiberian Sun",
-                    Texture = AssetLoader.TextureFromImage(Resources.tsicon)
-                },
+                //new CnCNetGame()
+                //{
+                //    ChatChannel = "#cncnet-ts",
+                //    ClientExecutableName = "TiberianSun.exe",
+                //    GameBroadcastChannel = "#cncnet-ts-games",
+                //    InternalName = "ts",
+                //    RegistryInstallPath = "HKLM\\Software\\Westwood\\Tiberian Sun",
+                //    UIName = "Tiberian Sun",
+                //    Texture = AssetLoader.TextureFromImage(Resources.tsicon)
+                //},
 
-                new CnCNetGame()
-                {
-                    ChatChannel = "#cncnet-mo",
-                    ClientExecutableName = "MentalOmegaClient.exe",
-                    GameBroadcastChannel = "#cncnet-mo-games",
-                    InternalName = "mo",
-                    RegistryInstallPath = "HKCU\\Software\\MentalOmega",
-                    UIName = "Mental Omega",
-                    Texture = AssetLoader.TextureFromImage(Resources.moicon)
-                },
+                //new CnCNetGame()
+                //{
+                //    ChatChannel = "#cncnet-mo",
+                //    ClientExecutableName = "MentalOmegaClient.exe",
+                //    GameBroadcastChannel = "#cncnet-mo-games",
+                //    InternalName = "mo",
+                //    RegistryInstallPath = "HKCU\\Software\\MentalOmega",
+                //    UIName = "Mental Omega",
+                //    Texture = AssetLoader.TextureFromImage(Resources.moicon)
+                //},
 
                 new CnCNetGame()
                 {
@@ -73,31 +73,54 @@ namespace ClientCore.CnCNet5
                     GameBroadcastChannel = "#cncnet-yr-games",
                     InternalName = "yr",
                     RegistryInstallPath = "HKLM\\Software\\Westwood\\Yuri's Revenge",
-                    UIName = "Yuri's Revenge",
+                    UIName = "尤里的复仇",
                     Texture = AssetLoader.TextureFromImage(Resources.yricon)
                 },
 
                 new CnCNetGame()
                 {
-                    ChatChannel = "#redres-lobby",
-                    ClientExecutableName = "RRLauncher.exe",
-                    GameBroadcastChannel = "#redres-games",
-                    InternalName = "rr",
-                    RegistryInstallPath = "HKML\\Software\\RedResurrection",
-                    UIName = "YR Red-Resurrection",
-                    Texture = AssetLoader.TextureFromImage(Resources.rricon)
+                    ChatChannel = "#cncnet-ns",
+                    ClientExecutableName = "NanoStorm.exe",
+                    GameBroadcastChannel = "#cncnet-ns-games",
+                    InternalName = "ns",
+                    RegistryInstallPath = "HKLM\\Software\\Westwood\\NanoStorm",
+                    UIName = "纳米风暴",
+                    Texture = AssetLoader.TextureFromImage(Resources.nsicon)
                 },
 
                 new CnCNetGame()
                 {
-                    ChatChannel = "#cncreloaded",
-                    ClientExecutableName = "CnCReloadedClient.exe",
-                    GameBroadcastChannel = "#cncreloaded-games",
-                    InternalName = "cncr",
-                    RegistryInstallPath = "HKCU\\Software\\CnCReloaded",
-                    UIName = "C&C: Reloaded",
-                    Texture = AssetLoader.TextureFromImage(Resources.cncricon)
-                }
+                    ChatChannel = "#cncnet-mlp",
+                    ClientExecutableName = "MLPLauncher.exe",
+                    GameBroadcastChannel = "#cncnet-mlp-games",
+                    InternalName = "MLP",
+                    RegistryInstallPath = "HKCU\\Software\\MLP AI",
+                    UIName = "MLP AI",
+                    Texture = AssetLoader.TextureFromImage(Resources.mlpicon)
+                },
+
+
+                //new CnCNetGame()
+                //{
+                //    ChatChannel = "#redres-lobby",
+                //    ClientExecutableName = "RRLauncher.exe",
+                //    GameBroadcastChannel = "#redres-games",
+                //    InternalName = "rr",
+                //    RegistryInstallPath = "HKML\\Software\\RedResurrection",
+                //    UIName = "YR Red-Resurrection",
+                //    Texture = AssetLoader.TextureFromImage(Resources.rricon)
+                //},
+
+                //new CnCNetGame()
+                //{
+                //    ChatChannel = "#cncreloaded",
+                //    ClientExecutableName = "CnCReloadedClient.exe",
+                //    GameBroadcastChannel = "#cncreloaded-games",
+                //    InternalName = "cncr",
+                //    RegistryInstallPath = "HKCU\\Software\\CnCReloaded",
+                //    UIName = "C&C: Reloaded",
+                //    Texture = AssetLoader.TextureFromImage(Resources.cncricon)
+                //}
             };
 
             // CnCNet chat + unsupported games.

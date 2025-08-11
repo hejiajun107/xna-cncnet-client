@@ -35,6 +35,9 @@ namespace DTAConfig.OptionPanels
         private XNAClientCheckBox chkBorderlessClient;
         private XNAClientDropDown ddClientTheme;
 
+        private XNAClientCheckBox chkClientAnimationBackground;
+
+
         private List<DirectDrawWrapper> renderers;
 
         private string defaultRenderer;
@@ -152,13 +155,28 @@ namespace DTAConfig.OptionPanels
             chkBorderlessWindowedMode.Text = "无边框窗口模式";
             chkBorderlessWindowedMode.AllowChecking = false;
 
+
+            chkClientAnimationBackground = new XNAClientCheckBox(WindowManager);
+            chkClientAnimationBackground.Name = "chkClientAnimationBackground";
+            chkClientAnimationBackground.ClientRectangle = new Rectangle(
+                lblDetailLevel.X,
+                chkBorderlessWindowedMode.Bottom + 28, 0, 0);
+            chkClientAnimationBackground.Text = "客户端动态背景";
+            chkClientAnimationBackground.CheckedChanged += ChkWindowedMode_CheckedChanged;
+
+
+
             chkBackBufferInVRAM = new XNAClientCheckBox(WindowManager);
             chkBackBufferInVRAM.Name = "chkBackBufferInVRAM";
             chkBackBufferInVRAM.ClientRectangle = new Rectangle(
                 lblDetailLevel.X,
-                chkBorderlessWindowedMode.Bottom + 28, 0, 0);
-            chkBackBufferInVRAM.Text = "Back Buffer in Video Memory" + Environment.NewLine +
-                "(lower performance, but is" + Environment.NewLine + "necessary on some systems)";
+                chkClientAnimationBackground.Bottom + 28, 0, 0);
+            chkBackBufferInVRAM.Text = "画面后备缓冲" + Environment.NewLine +
+                "(低性能不推荐" + Environment.NewLine + "但是在某些系统上需要)";
+
+
+
+
 
             var lblClientResolution = new XNALabel(WindowManager);
             lblClientResolution.Name = "lblClientResolution";
@@ -302,6 +320,7 @@ namespace DTAConfig.OptionPanels
             AddChild(ddDetailLevel);
             AddChild(lblIngameResolution);
             AddChild(ddIngameResolution);
+            AddChild(chkClientAnimationBackground);
         }
 
         /// <summary>
@@ -572,6 +591,11 @@ namespace DTAConfig.OptionPanels
             chkBorderlessWindowedMode.Checked = false;
         }
 
+        private void ChkClientAnimationBackground_CheckedChanged(object sender, EventArgs e)
+        {
+
+        }
+
         /// <summary>
         /// Loads the user's preferred renderer.
         /// </summary>
@@ -654,6 +678,8 @@ namespace DTAConfig.OptionPanels
             int selectedThemeIndex = ddClientTheme.Items.FindIndex(
                 ddi => ddi.Text == UserINISettings.Instance.ClientTheme);
             ddClientTheme.SelectedIndex = selectedThemeIndex > -1 ? selectedThemeIndex : 0;
+
+            chkClientAnimationBackground.Checked = UserINISettings.Instance.ClientAnimationBackground;
 
 #if YR
             chkBackBufferInVRAM.Checked = UserINISettings.Instance.BackBufferInVRAM;
@@ -800,6 +826,12 @@ namespace DTAConfig.OptionPanels
             else
                 File.Copy(ProgramConstants.GamePath + "Resources/language_640x480.dll", ProgramConstants.GamePath + "Language.dll");
 #endif
+
+
+            if(IniSettings.ClientAnimationBackground.Value != chkClientAnimationBackground.Checked)
+                restartRequired = true;
+
+            IniSettings.ClientAnimationBackground.Value = chkClientAnimationBackground.Checked;
 
             return restartRequired;
         }

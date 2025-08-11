@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">SharpDX</Platform>
@@ -10,7 +10,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>DTAClient</RootNamespace>
     <AssemblyName>DTAClient</AssemblyName>
-    <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.6.1</TargetFrameworkVersion>
     <TargetFrameworkProfile>
     </TargetFrameworkProfile>
     <XnaPlatform>Windows</XnaPlatform>
@@ -377,8 +377,8 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\References\DiscordRPC.dll</HintPath>
     </Reference>
-    <Reference Include="DTAUpdater">
-      <HintPath>..\References\DTAUpdater.dll</HintPath>
+    <Reference Include="Facepunch.Steamworks.Win64">
+      <HintPath>..\References\Facepunch.Steamworks.Win64.dll</HintPath>
     </Reference>
     <Reference Include="Ionic.Zip, Version=1.9.1.8, Culture=neutral, PublicKeyToken=edbe51ad942a3f5c, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
@@ -411,6 +411,7 @@
     <Reference Include="System.DirectoryServices" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Management" />
+    <Reference Include="System.Net.Http" />
     <Reference Include="System.Security" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
@@ -460,6 +461,7 @@
     <Compile Include="DXGUI\Generic\CampaignSelector.cs" />
     <Compile Include="DXGUI\Generic\PrivacyNotification.cs" />
     <Compile Include="DXGUI\Generic\TopBar.cs" />
+    <Compile Include="DXGUI\Generic\UpdateReDownloadWindow.cs" />
     <Compile Include="DXGUI\IMessageView.cs" />
     <Compile Include="DXGUI\ISwitchable.cs" />
     <Compile Include="DXGUI\Multiplayer\ChatListBox.cs" />
@@ -505,6 +507,7 @@
     <Compile Include="DXGUI\Multiplayer\GameLobby\MultiplayerGameLobby.cs" />
     <Compile Include="DXGUI\Multiplayer\GameLobby\CommandHandlers\NoParamCommandHandler.cs" />
     <Compile Include="DXGUI\Multiplayer\GameLobby\PlayerLocationIndicator.cs" />
+    <Compile Include="DXGUI\Multiplayer\GameLobby\RandomMapOptionWindow.cs" />
     <Compile Include="DXGUI\Multiplayer\GameLobby\SkirmishLobby.cs" />
     <Compile Include="DXGUI\Multiplayer\GameLobby\CommandHandlers\StringCommandHandler.cs" />
     <Compile Include="DXGUI\Multiplayer\LANGameCreationWindow.cs" />
@@ -571,6 +574,19 @@
     </Compile>
     <Compile Include="PreStartup.cs" />
     <Compile Include="Startup.cs" />
+    <Content Include="Resources\DTA\Binaries\MsgPack.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\loading.swf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\loadingscreenb.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\swindow.mp4">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="steam_api64.dll" />
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <SubType>Designer</SubType>
@@ -589,6 +605,12 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
+    <Content Include="Resources\bg.mp4">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\bg.xnb">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <None Include="Resources\Settings.ini" />
     <None Include="Resources\run.sh" />
   </ItemGroup>
@@ -613,6 +635,12 @@
     </BootstrapperPackage>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="clienticon.ico" />
+    <Content Include="Resources\bg.wmv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\ClientCore\ClientCore.csproj">
       <Project>{daa331a7-fdac-44fd-98b5-2dc5025f48c3}</Project>
       <Name>ClientCore</Name>
@@ -625,9 +653,10 @@
       <Project>{d517317d-8ea8-4225-af9e-5385d8a7f047}</Project>
       <Name>DTAConfig</Name>
     </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
-    <Content Include="clienticon.ico" />
+    <ProjectReference Include="..\DTAUpdater\DTAUpdater.csproj">
+      <Project>{967515b8-e37e-4542-b8f2-10d6bf98524d}</Project>
+      <Name>DTAUpdater</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it.

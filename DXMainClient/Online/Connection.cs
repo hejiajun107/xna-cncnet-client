@@ -23,9 +23,44 @@ namespace DTAClient.Online
         private const int ID_LENGTH = 9;
         private const int MAXIMUM_LATENCY = 400;
 
-        public Connection(IConnectionManager connectionManager)
+        private UserINISettings settings;
+
+        public Connection(IConnectionManager connectionManager,UserINISettings userINISettings)
         {
+            settings = userINISettings;
             this.connectionManager = connectionManager;
+
+            if(settings.IRCServerNode.Value == 0)
+            {
+                Servers = new List<Server>
+                {
+                    new Server("irc.racw.top","cw,cn",new int[1]{ 5557}),
+                }.AsReadOnly();
+            }
+            else
+            {
+                Servers = new List<Server>
+                {
+                    new Server("Burstfire.UK.EU.GameSurge.net", "GameSurge London, UK", new int[3] { 6667, 6668, 7000 }),
+                    new Server("ColoCrossing.IL.US.GameSurge.net", "GameSurge Chicago, IL", new int[5] { 6660, 6666, 6667, 6668, 6669 }),
+                    new Server("Gameservers.NJ.US.GameSurge.net", "GameSurge Newark, NJ", new int[7] { 6665, 6666, 6667, 6668, 6669, 7000, 8080 }),
+                    new Server("Krypt.CA.US.GameSurge.net", "GameSurge Santa Ana, CA", new int[4] { 6666, 6667, 6668, 6669 }),
+                    new Server("NuclearFallout.WA.US.GameSurge.net", "GameSurge Seattle, WA", new int[2] { 6667, 5960 }),
+                    new Server("Portlane.SE.EU.GameSurge.net", "GameSurge Stockholm, Sweden", new int[5] { 6660, 6666, 6667, 6668, 6669 }),
+                    new Server("Prothid.NY.US.GameSurge.Net", "GameSurge NYC, NY", new int[7] { 5960, 6660, 6666, 6667, 6668, 6669, 6697 }),
+                    new Server("TAL.DE.EU.GameSurge.net", "GameSurge Wuppertal, Germany", new int[5] { 6660, 6666, 6667, 6668, 6669 }),
+                    new Server("208.167.237.120", "GameSurge IP 208.167.237.120", new int[7] {  6660, 6666, 6667, 6668, 6669, 7000, 8080 }),
+                    new Server("192.223.27.109", "GameSurge IP 192.223.27.109", new int[7] {  6660, 6666, 6667, 6668, 6669, 7000, 8080 }),
+                    new Server("108.174.48.100", "GameSurge IP 108.174.48.100", new int[7] { 6660, 6666, 6667, 6668, 6669, 7000, 8080 }),
+                    new Server("208.146.35.105", "GameSurge IP 208.146.35.105", new int[7] { 6660, 6666, 6667, 6668, 6669, 7000, 8080 }),
+                    new Server("195.8.250.180", "GameSurge IP 195.8.250.180", new int[7] { 6660, 6666, 6667, 6668, 6669, 7000, 8080 }),
+                    new Server("91.217.189.76", "GameSurge IP 91.217.189.76", new int[7] { 6660, 6666, 6667, 6668, 6669, 7000, 8080 }),
+                    new Server("195.68.206.250", "GameSurge IP 195.68.206.250", new int[7] { 6660, 6666, 6667, 6668, 6669, 7000, 8080 }),
+                    new Server("irc.gamesurge.net", "GameSurge", new int[1] { 6667 }),
+                }.AsReadOnly();
+            }
+
+           
         }
 
         IConnectionManager connectionManager;
@@ -33,7 +68,7 @@ namespace DTAClient.Online
         /// <summary>
         /// The list of CnCNet / GameSurge IRC servers to connect to.
         /// </summary>
-        private static readonly IList<Server> Servers = new List<Server>
+        private readonly IList<Server> Servers = new List<Server>
         {
             new Server("irc.racw.top","cw,cn",new int[1]{ 5557}),
             new Server("Burstfire.UK.EU.GameSurge.net", "GameSurge London, UK", new int[3] { 6667, 6668, 7000 }),

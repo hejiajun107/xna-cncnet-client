@@ -6,7 +6,9 @@ using Rampastring.XNAUI.XNAControls;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace DTAClient.DXGUI.Multiplayer.CnCNet
@@ -37,6 +39,7 @@ namespace DTAClient.DXGUI.Multiplayer.CnCNet
             AddColumn("Players", 90);
             AllowRightClickUnselect = false;
             AllowKeyboardInput = true;
+           
         }
 
         public event EventHandler ListRefreshed;
@@ -110,6 +113,12 @@ namespace DTAClient.DXGUI.Multiplayer.CnCNet
             {
                 if (!isManuallySelectedTunnel)
                 {
+                    //var tunnel = tunnelHandler.Tunnels.Where(t => t.PingInMs > -1).OrderBy(t => t.PingInMs).ThenBy(t => GetTunnelRating(t)).FirstOrDefault();
+                    //if(tunnel!=null)
+                    //{
+                    //    bestTunnelIndex = tunnelHandler.Tunnels.IndexOf(tunnel);
+                    //}
+
                     SelectedIndex = bestTunnelIndex;
                     isManuallySelectedTunnel = false;
                 }
@@ -127,8 +136,14 @@ namespace DTAClient.DXGUI.Multiplayer.CnCNet
                 }
             }
 
+
             ListRefreshed?.Invoke(this, EventArgs.Empty);
+
         }
+
+
+        private bool isTunnelAutoSelected = false;
+        private static readonly object pingLocker = new object();
 
         private void TunnelHandler_TunnelPinged(int tunnelIndex)
         {
@@ -145,12 +160,27 @@ namespace DTAClient.DXGUI.Multiplayer.CnCNet
                 if (isManuallySelectedTunnel)
                     return;
 
-                if ((tunnel.Recommended || tunnel.Official) && rating < lowestTunnelRating)
+                //if ((tunnel.Recommended || tunnel.Official) && rating < lowestTunnelRating)
+                //{
+                //    bestTunnelIndex = tunnelIndex;
+                //    lowestTunnelRating = rating;
+                //    SelectedIndex = tunnelIndex;
+                //}
+
+                lock(pingLocker)
                 {
-                    bestTunnelIndex = tunnelIndex;
-                    lowestTunnelRating = rating;
-                    SelectedIndex = tunnelIndex;
+                    if (!isTunnelAutoSelected)
+                    {
+                        if (tunnel.Clients / tunnel.MaxClients < 0.8)
+                        {
+                            isTunnelAutoSelected = true;
+                            SelectedIndex = bestTunnelIndex;
+                            isManuallySelectedTunnel = false;
+                        }
+                    }
                 }
+                
+
             }
         }
 

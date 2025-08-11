@@ -21,7 +21,37 @@ namespace ClientGUI
 
         public XNAWindow(WindowManager windowManager) : base(windowManager)
         {
+
+            _nativeWnd = new IMENativeWindow(windowManager.GetWindowHandle());
+            _nativeWnd.CandidatesReceived += (s, e) => { if (CandidatesReceived != null) CandidatesReceived(s, e); };
+            _nativeWnd.CompositionReceived += (s, e) => { if (CompositionReceived != null) CompositionReceived(s, e); };
+            _nativeWnd.ResultReceived += (s, e) => { if (ResultReceived != null) ResultReceived(s, e); };
+            _nativeWnd.EnableIME();
         }
+
+        private IMENativeWindow _nativeWnd;
+
+        /// <summary>
+        /// Called when the candidates updated
+        /// </summary>
+
+        public event EventHandler CandidatesReceived;
+
+
+
+        /// <summary>
+        /// Called when the composition updated
+        /// </summary>
+
+        public event EventHandler CompositionReceived;
+
+
+
+        /// <summary>
+        /// Called when a new result character is coming
+        /// </summary>
+
+        public event EventHandler<IMEResultEventArgs> ResultReceived;
 
         /// <summary>
         /// The INI file that was used for theming this window.
@@ -82,6 +112,6 @@ namespace ClientGUI
             base.Initialize();
 
             SetAttributesFromIni();
-        }
+        }   
     }
 }

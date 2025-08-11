@@ -28,6 +28,7 @@ namespace DTAClient.DXGUI.Generic
         public UpdateQueryWindow UpdateQueryWindow;
         public UpdateWindow UpdateWindow;
         public ExtrasWindow ExtrasWindow;
+        public UpdateReDownloadWindow UpdateReDownloadWindow;
 
         public override void Initialize()
         {
@@ -56,6 +57,9 @@ namespace DTAClient.DXGUI.Generic
 
             ExtrasWindow = new ExtrasWindow(WindowManager);
             AddChild(ExtrasWindow);
+
+            UpdateReDownloadWindow = new UpdateReDownloadWindow(WindowManager);
+            AddChild(UpdateReDownloadWindow);
 
             foreach (XNAControl child in Children)
             {

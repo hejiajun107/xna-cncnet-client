@@ -1,0 +1,1 @@
+start ./RandomMapGenerator.exe --total-random 10 --type TEMPERATE_Islands -g standard --no-thumbnail

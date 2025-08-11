@@ -9,6 +9,8 @@ using Rampastring.XNAUI.XNAControls;
 using Rampastring.XNAUI;
 using Rampastring.Tools;
 using Updater;
+using System.Reflection;
+using System.Linq;
 
 namespace DTAClient.DXGUI.Generic
 {
@@ -37,7 +39,8 @@ namespace DTAClient.DXGUI.Generic
         private XNAListBox lbCampaignList;
         private XNAClientButton btnLaunch;
         private XNATextBlock tbMissionDescription;
-        private XNATrackbar trbDifficultySelector;
+        private XNACustomTrackerBar trbDifficultySelector;
+        //private XNATrackbar trbDifficultySelector;
 
         private CheaterWindow cheaterWindow;
 
@@ -78,6 +81,8 @@ namespace DTAClient.DXGUI.Generic
                 lblSelectCampaign.Bottom + 6, 300, 516);
             lbCampaignList.SelectedIndexChanged += LbCampaignList_SelectedIndexChanged;
 
+            lbCampaignList.FocusColor = AssetLoader.GetColorFromString("136,0,21,180");
+
             var lblMissionDescriptionHeader = new XNALabel(WindowManager);
             lblMissionDescriptionHeader.Name = "lblMissionDescriptionHeader";
             lblMissionDescriptionHeader.FontIndex = 1;
@@ -107,7 +112,7 @@ namespace DTAClient.DXGUI.Generic
                 tbMissionDescription.X + (tbMissionDescription.Width - (int)textSize.X) / 2,
                 tbMissionDescription.Bottom + 12, (int)textSize.X, (int)textSize.Y);
 
-            trbDifficultySelector = new XNATrackbar(WindowManager);
+            trbDifficultySelector = new XNACustomTrackerBar(WindowManager);//new XNATrackbar(WindowManager);
             trbDifficultySelector.Name = "trbDifficultySelector";
             trbDifficultySelector.ClientRectangle = new Rectangle(
                 tbMissionDescription.X, lblDifficultyLevel.Bottom + 6,
@@ -157,6 +162,20 @@ namespace DTAClient.DXGUI.Generic
             btnCancel.Text = "Cancel";
             btnCancel.LeftClick += BtnCancel_LeftClick;
 
+
+            var panelDesc = new XNAExtraPanel(WindowManager);
+            panelDesc.Name = "panelMissionDescription";
+            panelDesc.ClientRectangle = new Rectangle(Width - 145,
+             btnLaunch.Y, UIDesignConstants.BUTTON_WIDTH_133, UIDesignConstants.BUTTON_HEIGHT);
+
+            var panelCampaignList = new XNAExtraPanel(WindowManager);
+            panelCampaignList.Name = "panelCampaignList";
+            panelCampaignList.ClientRectangle = new Rectangle(Width - 145,
+            btnLaunch.Y, UIDesignConstants.BUTTON_WIDTH_133, UIDesignConstants.BUTTON_HEIGHT);
+
+            AddChild(panelDesc);
+            AddChild(panelCampaignList);
+
             AddChild(lblSelectCampaign);
             AddChild(lblMissionDescriptionHeader);
             AddChild(lbCampaignList);
@@ -169,6 +188,7 @@ namespace DTAClient.DXGUI.Generic
             AddChild(lblNormal);
             AddChild(lblHard);
 
+
             // Set control attributes from INI file
             base.Initialize();
 
@@ -180,6 +200,28 @@ namespace DTAClient.DXGUI.Generic
             ParseBattleIni("INI/Battle.ini");
             ParseBattleIni("INI/" + ClientConfiguration.Instance.BattleFSFileName);
 
+
+            XNAClientButton side = null;
+            for (var i = 0; i < 12; i++)
+            {
+                //战役分组
+                var btnSide = new XNAClientButton(WindowManager);
+                btnSide.Name = "btnSide" + (i + 1);
+                btnSide.ClientRectangle = new Rectangle(50,
+                     (i * 50), UIDesignConstants.BUTTON_WIDTH_133, UIDesignConstants.BUTTON_HEIGHT);
+                btnSide.Text = "btnSide" + (i + 1);
+                btnSide.LeftClick += BtnSide_LeftClick;
+                AddChild(btnSide);
+
+                if (i == 0)
+                {
+                    side = btnSide;
+                }
+
+            }
+
+      
+
             cheaterWindow = new CheaterWindow(WindowManager);
             DarkeningPanel dp = new DarkeningPanel(WindowManager);
             dp.AddChild(cheaterWindow);
@@ -188,6 +230,15 @@ namespace DTAClient.DXGUI.Generic
             cheaterWindow.CenterOnParent();
             cheaterWindow.YesClicked += CheaterWindow_YesClicked;
             cheaterWindow.Disable();
+
+            base.Initialize();
+            if (side != null)
+            {
+                if(side.Visible)
+                {
+                    OnBattleGroupChanged("btnSide1");
+                }
+            }
         }
 
         private void LbCampaignList_SelectedIndexChanged(object sender, EventArgs e)
@@ -199,7 +250,14 @@ namespace DTAClient.DXGUI.Generic
                 return;
             }
 
-            Mission mission = Missions[lbCampaignList.SelectedIndex];
+            //Mission mission = Missions[lbCampaignList.SelectedIndex];
+            Mission mission = Missions.Where(x => x.Key == lbCampaignList.SelectedItem.Tag.ToString()).FirstOrDefault();
+            if (mission == null)
+            {
+                tbMissionDescription.Text = string.Empty;
+                btnLaunch.AllowClick = false;
+                return;
+            }
 
             if (string.IsNullOrEmpty(mission.Scenario))
             {
@@ -228,7 +286,9 @@ namespace DTAClient.DXGUI.Generic
         {
             int selectedMissionId = lbCampaignList.SelectedIndex;
 
-            Mission mission = Missions[selectedMissionId];
+            //Mission mission = Missions[selectedMissionId];
+
+            Mission mission = Missions.Where(x => x.Key == lbCampaignList.SelectedItem.Tag.ToString()).FirstOrDefault();
 
             if (!ClientConfiguration.Instance.ModMode && 
                 (!CUpdater.IsFileNonexistantOrOriginal(mission.Scenario) || AreFilesModified()))
@@ -374,6 +434,7 @@ namespace DTAClient.DXGUI.Generic
                
                 XNAListBoxItem item = new XNAListBoxItem();
                 item.Text = mission.GUIName;
+                item.Tag = mission.Key;
                 if (!mission.Enabled)
                 {
                     item.TextColor = UISettings.ActiveSettings.DisabledItemColor;
@@ -387,7 +448,7 @@ namespace DTAClient.DXGUI.Generic
                 }
                 else
                 {
-                    item.TextColor = lbCampaignList.DefaultItemColor;
+                    item.TextColor = Color.White;//lbCampaignList.DefaultItemColor;
                 }
 
                 if (!string.IsNullOrEmpty(mission.IconPath))
@@ -399,6 +460,56 @@ namespace DTAClient.DXGUI.Generic
             Logger.Log("Finished parsing " + path + ".");
             return true;
         }
+
+
+        private void BtnSide_LeftClick(object sender, EventArgs e)
+        {
+            var btn = sender as XNAButton;
+            if(btn!=null)
+            {
+                OnBattleGroupChanged(btn.Name);
+            }
+        }
+
+
+
+        public bool OnBattleGroupChanged(string group)
+        {
+            lbCampaignList.Items.Clear();
+
+            foreach (var mission in Missions)
+            {
+                if (mission.Group != group && !string.IsNullOrEmpty(group))
+                    continue;
+                XNAListBoxItem item = new XNAListBoxItem();
+                item.Text = mission.GUIName;
+                item.Tag = mission.Key;
+                if (!mission.Enabled)
+                {
+                    item.TextColor = UISettings.ActiveSettings.DisabledItemColor;
+                }
+                else if (string.IsNullOrEmpty(mission.Scenario))
+                {
+                    item.TextColor = AssetLoader.GetColorFromString(
+                        ClientConfiguration.Instance.ListBoxHeaderColor);
+                    item.IsHeader = true;
+                    item.Selectable = false;
+                }
+                else
+                {
+                    item.TextColor = Color.White; //lbCampaignList.DefaultItemColor;
+                }
+
+                if (!string.IsNullOrEmpty(mission.IconPath))
+                    item.Texture = AssetLoader.LoadTexture(mission.IconPath + "icon.png");
+
+                lbCampaignList.AddItem(item);
+            }
+            return true;
+        }
+
+
+
 
         public override void Draw(GameTime gameTime)
         {

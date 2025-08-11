@@ -12,6 +12,7 @@ using System.IO;
 using DTAClient.Domain;
 using DTAClient.Online;
 using Microsoft.Xna.Framework;
+using System.Runtime.Remoting.Metadata.W3cXsd2001;
 
 namespace DTAClient.DXGUI.Multiplayer.GameLobby
 {
@@ -19,13 +20,16 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
     {
         private const string SETTINGS_PATH = "Client/SkirmishSettings.ini";
 
-        public SkirmishLobby(WindowManager windowManager, TopBar topBar, List<GameMode> GameModes, DiscordHandler discordHandler)
+        public SkirmishLobby(WindowManager windowManager, TopBar topBar, List<GameMode> GameModes, DiscordHandler discordHandler,MapLoader mapLoader)
             : base(windowManager, "SkirmishLobby", GameModes, false, discordHandler)
         {
             this.topBar = topBar;
+            MapLoader = mapLoader;
         }
 
         public event EventHandler Exited;
+
+        private MapLoader MapLoader;
 
         TopBar topBar;
 
@@ -59,6 +63,14 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
             ProgramConstants.PlayerNameChanged += ProgramConstants_PlayerNameChanged;
             ddPlayerSides[0].SelectedIndexChanged += PlayerSideChanged;
+
+
+
+            NewCustomMapCreated += (s, e) =>
+            {
+                var map = e.MapName;
+                MapLoader.LoadCustomMap($"Maps/Custom/{map}", out var str);
+            };
         }
 
         protected override void AddNotice(string message, Color color)
@@ -148,6 +160,20 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
         protected override void BtnLaunchGame_LeftClick(object sender, EventArgs e)
         {
+            if (CustomRulesEnabled())
+            {
+                if (!CustomRulesConfirmed)
+                {
+                    var dialog = XNAMessageBox.ShowYesNoDialog(WindowManager, "自定义规则须知", $"当前游戏开启了自定义规则，{Environment.NewLine}自定义可能来自非官方渠道，无法保障游戏性及稳定性，{Environment.NewLine}自定义规则中的所有设定与任何BUG都与官方无关， {Environment.NewLine}点击是/否继续以自定义规则启动");
+                    dialog.YesClickedAction += (m) =>
+                    {
+                        CustomRulesConfirmed = true;
+                        BtnLaunchGame_LeftClick(sender, e);
+                    };
+                    return;
+                }
+            }
+
             string error = CheckGameValidity();
 
             if (error == null)

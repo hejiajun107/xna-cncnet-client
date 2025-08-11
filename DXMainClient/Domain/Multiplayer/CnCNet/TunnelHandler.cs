@@ -8,7 +8,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace DTAClient.Domain.Multiplayer.CnCNet
@@ -81,6 +83,7 @@ namespace DTAClient.Domain.Multiplayer.CnCNet
             Task.Factory.StartNew(() =>
             {
                 List<CnCNetTunnel> tunnels = RefreshTunnels();
+
                 wm.AddCallback(new Action<List<CnCNetTunnel>>(HandleRefreshedTunnels), tunnels);
             });
         }
@@ -91,7 +94,7 @@ namespace DTAClient.Domain.Multiplayer.CnCNet
                 Tunnels = tunnels;
 
             TunnelsRefreshed?.Invoke(this, EventArgs.Empty);
-
+           
             Task[] pingTasks = new Task[Tunnels.Count];
 
             for (int i = 0; i < Tunnels.Count; i++)
@@ -116,6 +119,14 @@ namespace DTAClient.Domain.Multiplayer.CnCNet
                     PingCurrentTunnelAsync();
                 }
             }
+
+
+            //Task.Factory.StartNew(() =>
+            //{
+            //    Thread.Sleep(1000);
+            //    Tunnels = tunnels = tunnels.OrderBy(t => t.PingInMs == -1 ? 65535 : t.PingInMs).ToList();
+            //    TunnelsRefreshed?.Invoke(this, EventArgs.Empty);
+            //});
         }
 
         private Task PingListTunnelAsync(int index)
@@ -153,86 +164,89 @@ namespace DTAClient.Domain.Multiplayer.CnCNet
 
             List<CnCNetTunnel> returnValue = new List<CnCNetTunnel>();
 
-            WebClient client = new WebClient();
-
-            byte[] data;
-
-            Logger.Log("Fetching tunnel server info.");
-
-            try
+            using (var httpClient = new HttpClient())
             {
-                data = client.DownloadData(MainClientConstants.CNCNET_TUNNEL_LIST_URL);
-            }
-            catch (Exception ex)
-            {
-                Logger.Log("Error when downloading tunnel server info: " + ex.Message);
-                Logger.Log("Retrying.");
+                httpClient.Timeout = TimeSpan.FromSeconds(5);
+
+                byte[] data;
+
+                Logger.Log("Fetching tunnel server info.");
+
                 try
                 {
-                    data = client.DownloadData(MainClientConstants.CNCNET_TUNNEL_LIST_URL);
-                }
-                catch
-                {
-                    if (!File.Exists(tunnelCacheFile))
-                    {
-                        Logger.Log("Tunnel cache file doesn't exist!");
-                        return returnValue;
-                    }
-                    else
-                    {
-                        Logger.Log("Fetching tunnel server list failed. Using cached tunnel data.");
-                        data = File.ReadAllBytes(tunnelCacheFile);
-                    }
-                }
-            }
-
-            string convertedData = Encoding.Default.GetString(data);
-
-            string[] serverList = convertedData.Split(new string[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries);
-
-            foreach (string serverInfo in serverList)
-            {
-                try
-                {
-                    CnCNetTunnel tunnel = CnCNetTunnel.Parse(serverInfo);
-
-                    if (tunnel == null)
-                        continue;
-
-                    if (tunnel.RequiresPassword)
-                        continue;
-
-                    if (tunnel.Version != SUPPORTED_TUNNEL_VERSION)
-                        continue;
-
-                    returnValue.Add(tunnel);
+                    data = httpClient.GetByteArrayAsync(MainClientConstants.CNCNET_TUNNEL_LIST_URL).Result;
                 }
                 catch (Exception ex)
                 {
-                    Logger.Log("Caught an exception when parsing a tunnel server: " + ex.Message);
+                    Logger.Log("Error when downloading tunnel server info: " + ex.Message);
+                    Logger.Log("Retrying.");
+                    try
+                    {
+                        data = httpClient.GetByteArrayAsync(MainClientConstants.Mirror_TUNNEL_LIST_URL).Result;
+                    }
+                    catch
+                    {
+                        if (!File.Exists(tunnelCacheFile))
+                        {
+                            Logger.Log("Tunnel cache file doesn't exist!");
+                            return returnValue;
+                        }
+                        else
+                        {
+                            Logger.Log("Fetching tunnel server list failed. Using cached tunnel data.");
+                            data = File.ReadAllBytes(tunnelCacheFile);
+                        }
+                    }
                 }
-            }
 
-            if (returnValue.Count > 0)
-            {
-                try
+                string convertedData = Encoding.Default.GetString(data);
+
+                string[] serverList = convertedData.Split(new string[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries);
+
+                foreach (string serverInfo in serverList)
                 {
-                    //更改顺序
-                    returnValue = returnValue.OrderBy(x => x.Name.StartsWith("[CN]") ? 1 : 2).ToList();
+                    try
+                    {
+                        CnCNetTunnel tunnel = CnCNetTunnel.Parse(serverInfo);
 
-                    if (File.Exists(tunnelCacheFile))
-                        File.Delete(tunnelCacheFile);
-                    if (!Directory.Exists(ProgramConstants.GamePath + "Client"))
-                        Directory.CreateDirectory(ProgramConstants.GamePath + "Client");
-                    File.WriteAllBytes(tunnelCacheFile, data);
+                        if (tunnel == null)
+                            continue;
+
+                        if (tunnel.RequiresPassword)
+                            continue;
+
+                        if (tunnel.Version != SUPPORTED_TUNNEL_VERSION)
+                            continue;
+
+                        returnValue.Add(tunnel);
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.Log("Caught an exception when parsing a tunnel server: " + ex.Message);
+                    }
                 }
-                catch (Exception ex)
+
+                if (returnValue.Count > 0)
                 {
-                    Logger.Log("Refreshing tunnel cache file failed! Returned error: " + ex.Message);
-                }
-            }
+                    try
+                    {
+                        //更改顺序
+                        returnValue = returnValue.OrderBy(x => x.Name.StartsWith("[CN]") ? 1 : 2).ToList();
 
-            return returnValue;
+                        if (File.Exists(tunnelCacheFile))
+                            File.Delete(tunnelCacheFile);
+                        if (!Directory.Exists(ProgramConstants.GamePath + "Client"))
+                            Directory.CreateDirectory(ProgramConstants.GamePath + "Client");
+                        File.WriteAllBytes(tunnelCacheFile, data);
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.Log("Refreshing tunnel cache file failed! Returned error: " + ex.Message);
+                    }
+                }
+
+                return returnValue;
+            }
         }
 
         public override void Update(GameTime gameTime)

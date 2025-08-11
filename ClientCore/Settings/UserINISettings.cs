@@ -18,6 +18,8 @@ namespace ClientCore
         private const string COMPATIBILITY = "Compatibility";
         private const string GAME_FILTERS = "GameFilters";
         private const string PHOBOS = "Phobos";
+        private const string RESHADE = "Reshade";
+
 
 
         private const bool DEFAULT_SHOW_FRIENDS_ONLY_GAMES = false;
@@ -71,6 +73,10 @@ namespace ClientCore
             ClientResolutionY = new IntSetting(iniFile, VIDEO, "ClientResolutionY", Screen.PrimaryScreen.Bounds.Height);
             BorderlessWindowedClient = new BoolSetting(iniFile, VIDEO, "BorderlessWindowedClient", true);
             ClientFPS = new IntSetting(iniFile, VIDEO, "ClientFPS", 60);
+            ClientAnimationBackground = new BoolSetting(iniFile, VIDEO, "ClientAnimationBackground", false);
+
+            IRCServerNode = new IntSetting(iniFile, MULTIPLAYER, "IRCServerNode", 0);
+
 
             ScoreVolume = new DoubleSetting(iniFile, AUDIO, "ScoreVolume", 0.7);
             SoundVolume = new DoubleSetting(iniFile, AUDIO, "SoundVolume", 0.7);
@@ -109,6 +115,9 @@ namespace ClientCore
             AllowPrivateMessagesFromState = new IntSetting(iniFile, MULTIPLAYER, "AllowPrivateMessagesFromState", (int)AllowPrivateMessagesFromEnum.All);
             EnableMapSharing = new BoolSetting(iniFile, MULTIPLAYER, "EnableMapSharing", true);
             AlwaysDisplayTunnelList = new BoolSetting(iniFile, MULTIPLAYER, "AlwaysDisplayTunnelList", false);
+            LobbyServer = new IntSetting(iniFile, MULTIPLAYER, "LobbyServer", 0);
+            SteamIntegration = new BoolSetting(iniFile, MULTIPLAYER, "SteamIntegration", true);
+
 
             CheckForUpdates = new BoolSetting(iniFile, OPTIONS, "CheckforUpdates", true);
 
@@ -131,6 +140,17 @@ namespace ClientCore
             MaxPlayerCount = new IntRangeSetting(iniFile, GAME_FILTERS, "MaxPlayerCount", DEFAULT_MAX_PLAYER_COUNT, 2, 8);
 
             ShowBuildingPlacementPreview = new BoolSetting(iniFile, PHOBOS, nameof(ShowBuildingPlacementPreview), true);
+            DigitalDisplayEnabled = new BoolSetting(iniFile, PHOBOS, "DigitalDisplay.Enable", true);
+
+
+            ChangeDayAndNightEnable = new BoolSetting(iniFile, RESHADE, nameof(ChangeDayAndNightEnable), false);
+            WaterImprovementEnable = new BoolSetting(iniFile, RESHADE, nameof(WaterImprovementEnable), false);
+            CloudMapEnable = new BoolSetting(iniFile, RESHADE, nameof(CloudMapEnable), true);
+            MagicBloomEnable = new BoolSetting(iniFile, RESHADE, nameof(MagicBloomEnable), true);
+            HDREnable = new BoolSetting(iniFile, RESHADE, nameof(HDREnable), false);
+            ClarityEnable = new BoolSetting(iniFile, RESHADE, nameof(ClarityEnable), false);
+            ColorfulEnable = new BoolSetting(iniFile, RESHADE, nameof(ColorfulEnable), false);
+            BloomLevel = new IntSetting(iniFile, RESHADE, nameof(BloomLevel), 3);
         }
 
         public IniFile SettingsIni { get; private set; }
@@ -153,6 +173,9 @@ namespace ClientCore
         public IntSetting ClientResolutionY { get; private set; }
         public BoolSetting BorderlessWindowedClient { get; private set; }
         public IntSetting ClientFPS { get; private set; }
+
+        public BoolSetting ClientAnimationBackground { get; private set; }
+
 
         /*********/
         /* AUDIO */
@@ -209,7 +232,15 @@ namespace ClientCore
         public BoolSetting EnableMapSharing { get; private set; }
 
         public BoolSetting AlwaysDisplayTunnelList { get; private set; }
-        
+
+        public IntSetting LobbyServer { get; private set; }
+
+        public IntSetting IRCServerNode { get; private set; }
+
+        public BoolSetting SteamIntegration { get; private set; }
+
+
+
         /*********************/
         /* GAME LIST FILTERS */
         /*********************/
@@ -253,7 +284,29 @@ namespace ClientCore
         /********/
         /* PHOBOS */
         /********/
+        /// <summary>
+        /// 建造预览
+        /// </summary>
         public BoolSetting ShowBuildingPlacementPreview { get; private set; }
+        /// <summary>
+        /// 血量数显
+        /// </summary>
+        public BoolSetting DigitalDisplayEnabled {  get; private set; }
+
+
+        /********/
+        /* RESHADE */
+        /********/
+        public BoolSetting ChangeDayAndNightEnable { get; private set; }
+        public BoolSetting WaterImprovementEnable { get; private set; }
+        public BoolSetting CloudMapEnable { get; private set; }
+        public BoolSetting MagicBloomEnable { get; private set; }
+        public BoolSetting HDREnable { get; private set; }
+        public BoolSetting ClarityEnable { get; private set; }
+        public BoolSetting ColorfulEnable { get; private set; }
+
+        public IntSetting BloomLevel { get; private set; }
+
 
 
         public bool IsGameFollowed(string gameName)

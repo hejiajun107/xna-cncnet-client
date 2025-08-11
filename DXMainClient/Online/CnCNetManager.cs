@@ -49,7 +49,7 @@ namespace DTAClient.Online
         public CnCNetManager(WindowManager wm, GameCollection gc)
         {
             gameCollection = gc;
-            connection = new Connection(this);
+            connection = new Connection(this, UserINISettings.Instance);
 
             this.wm = wm;
 

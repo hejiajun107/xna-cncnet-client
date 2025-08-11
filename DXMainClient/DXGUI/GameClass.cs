@@ -1,5 +1,6 @@
 ﻿using ClientCore;
 using ClientCore.CnCNet5;
+using ClientGUI;
 using DTAClient.Domain;
 using DTAClient.DXGUI.Generic;
 using Microsoft.Xna.Framework;
@@ -102,7 +103,10 @@ namespace DTAClient.DXGUI
             InitializeUISettings();
 
             WindowManager wm = new WindowManager(this, graphics);
+            //WindowManager wm = new IMEWindowManager(this, graphics);
+
             wm.Initialize(content, ProgramConstants.GetBaseResourcePath());
+
 
             SetGraphicsMode(wm);
 
@@ -147,6 +151,13 @@ namespace DTAClient.DXGUI
             wm.AddAndInitializeControl(ls);
             ls.ClientRectangle = new Rectangle((wm.RenderResolutionX - ls.Width) / 2,
                 (wm.RenderResolutionY - ls.Height) / 2, ls.Width, ls.Height);
+
+
+
+            
+
+
+
         }
 
         private void InitializeUISettings()
